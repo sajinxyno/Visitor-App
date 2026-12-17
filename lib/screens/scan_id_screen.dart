@@ -6,14 +6,14 @@ import '../widgets/dashed_box.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/step_indicator.dart';
 
-class PunchInScreen extends StatefulWidget {
-  const PunchInScreen({super.key});
+class ScanIdScreen extends StatefulWidget {
+  const ScanIdScreen({super.key});
 
   @override
-  State<PunchInScreen> createState() => _PunchInScreenState();
+  State<ScanIdScreen> createState() => _ScanIdScreenState();
 }
 
-class _PunchInScreenState extends State<PunchInScreen> {
+class _ScanIdScreenState extends State<ScanIdScreen> {
   int _selectedIdTypeIndex = 0;
 
   @override

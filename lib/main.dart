@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'screens/card_stock_screen.dart';
+import 'package:visitor_app/screens/card_stock_screen.dart';
+import 'package:visitor_app/screens/login_screen.dart';
+import 'package:visitor_app/screens/scan_id_screen.dart';
 import 'theme/app_colors.dart';
 
 void main() async {
