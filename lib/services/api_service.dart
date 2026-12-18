@@ -1,80 +1,173 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'token_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:visitor_app/main.dart';
+import 'package:visitor_app/screens/login_screen.dart';
 
 class ApiService {
   final String baseUrl;
+  final TokenStorage _tokenStorage = TokenStorage();
 
   ApiService({required this.baseUrl});
 
+  //  header creation added token with bearer
+
+  Future<Map<String, String>> _buildHeaders({
+    bool requiresAuth = true,
+  }) async {
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+    };
+
+    if (requiresAuth) {
+      final token = await _tokenStorage.getToken();
+
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+    }
+
+    return headers;
+  }
+
+
+
+
+
   // GET: Retrieve data
-  Future<dynamic> get(String endpoint) async {
+  Future<dynamic> get(
+      String endpoint, {
+        bool requiresAuth = true,
+      }) async {
     final url = Uri.parse('$baseUrl$endpoint');
 
-    final response = await http.get(url);
+    final headers = await _buildHeaders(
+      requiresAuth: requiresAuth,
+    );
 
-    return _handleResponse(response);
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+
+    return await  _handleResponse(response);
   }
+
+
 
   // POST: Create new data
   Future<dynamic> post(
       String endpoint, {
         required Map<String, dynamic> body,
+        bool requiresAuth = true,
       }) async {
     final url = Uri.parse('$baseUrl$endpoint');
 
+    final headers = await _buildHeaders(
+      requiresAuth: requiresAuth,
+    );
+
     final response = await http.post(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: jsonEncode(body),
     );
 
-    return _handleResponse(response);
+    return await  _handleResponse(response);
   }
+
+
 
   // PUT: Update existing data
   Future<dynamic> put(
       String endpoint, {
         required Map<String, dynamic> body,
+        bool requiresAuth = true,
       }) async {
     final url = Uri.parse('$baseUrl$endpoint');
 
+    final headers = await _buildHeaders(
+      requiresAuth: requiresAuth,
+    );
+
     final response = await http.put(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: jsonEncode(body),
     );
 
-    return _handleResponse(response);
+    return await  _handleResponse(response);
   }
+
+
+
 
   // PATCH: Partially update data
   Future<dynamic> patch(
       String endpoint, {
         required Map<String, dynamic> body,
+        bool requiresAuth = true,
       }) async {
     final url = Uri.parse('$baseUrl$endpoint');
 
+    final headers = await _buildHeaders(
+      requiresAuth: requiresAuth,
+    );
+
     final response = await http.patch(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: jsonEncode(body),
     );
 
-    return _handleResponse(response);
+    return await  _handleResponse(response);
   }
+
+
 
   // DELETE: Remove data
-  Future<dynamic> delete(String endpoint) async {
+  Future<dynamic> delete(
+      String endpoint, {
+        bool requiresAuth = true,
+      }) async {
     final url = Uri.parse('$baseUrl$endpoint');
 
-    final response = await http.delete(url);
+    final headers = await _buildHeaders(
+      requiresAuth: requiresAuth,
+    );
 
-    return _handleResponse(response);
+    final response = await http.delete(
+      url,
+      headers: headers,
+    );
+
+    return await  _handleResponse(response);
   }
 
+
+
   // Common response handler
-  dynamic _handleResponse(http.Response response) {
+  Future<dynamic> _handleResponse(
+      http.Response response,
+      ) async {
+    if (response.statusCode == 401) {
+      await _tokenStorage.clearToken();
+
+      navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const LoginScreen(),
+        ),
+            (route) => false,
+      );
+
+
+      throw Exception(
+        'Session expired. Please login again.',
+      );
+    }
+
     if (response.statusCode >= 200 &&
         response.statusCode < 300) {
       if (response.body.isEmpty) {
@@ -82,10 +175,13 @@ class ApiService {
       }
 
       return jsonDecode(response.body);
-    } else {
-      throw Exception(
-        'API request failed: ${response.statusCode} - ${response.body}',
-      );
     }
+
+    throw Exception(
+      'API request failed: ${response.statusCode} - ${response.body}',
+    );
   }
+
+
+
 }
