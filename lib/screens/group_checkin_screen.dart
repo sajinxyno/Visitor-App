@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class GroupCheckinScreen extends StatefulWidget {
@@ -55,7 +58,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
           // Main Content Area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -65,29 +68,25 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(22),
+                      padding: AppSpacing.paddingCard,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'Group details',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppTextStyles.headerTitle,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Group Name Input
                           _buildTextField(
                             label: 'Group name',
                             controller: _groupNameController,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.mediumLarge),
 
                           // Office to visit
                           _buildDropdownField(
@@ -104,7 +103,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                               }
                             },
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.mediumLarge),
 
                           // Host
                           _buildDropdownField(
@@ -117,7 +116,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                               }
                             },
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.mediumLarge),
 
                           // Purpose
                           _buildDropdownField(
@@ -130,7 +129,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                               }
                             },
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.mediumLarge),
 
                           // Group lead
                           _buildDropdownField(
@@ -148,24 +147,20 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
 
                           // Bottom Bulk Invite Notice Box
                           Container(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(AppSpacing.mediumLarge),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFF1F5F9)),
+                              color: AppColors.surfaceSubtle,
+                              borderRadius: AppRadius.regularRadius,
+                              border: Border.all(color: AppColors.neutralLight),
                             ),
                             child: const Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'From bulk invite',
-                                  style: TextStyle(
-                                    color: AppColors.textGrey,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+                                  style: AppTextStyles.smallCaption,
                                 ),
-                                SizedBox(height: 4),
+                                SizedBox(height: AppSpacing.xs),
                                 Text(
                                   DummyData.bulkInviteNotice,
                                   style: TextStyle(
@@ -182,31 +177,31 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Column: Members Progress & List
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Header & Progress Indicator
                           _buildMembersProgressHeader(),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Members List
                           Expanded(
                             child: _buildMembersList(),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Actions Row
                           _buildBottomActionBar(context),
@@ -236,18 +231,14 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xxs),
         Container(
           height: 46,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: TextField(
@@ -259,7 +250,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
             ),
             decoration: const InputDecoration(
               contentPadding:
-                  EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge, vertical: AppSpacing.medium),
               border: InputBorder.none,
               isDense: true,
             ),
@@ -280,19 +271,15 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xxs),
         Container(
           height: 46,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: DropdownButtonHideUnderline(
@@ -340,20 +327,12 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
               children: [
                 Text(
                   'Members',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.sectionTitle,
                 ),
                 SizedBox(height: 2),
                 Text(
                   DummyData.membersSubtitle,
-                  style: TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.subtitle,
                 ),
               ],
             ),
@@ -367,13 +346,13 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.mediumLarge),
 
         // Progress Bar
         Stack(
           children: [
             Container(
-              height: 6,
+              height: AppSpacing.xxs,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: const Color(0xFFE2E8F0),
@@ -383,7 +362,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
             FractionallySizedBox(
               widthFactor: 5 / 8,
               child: Container(
-                height: 6,
+                height: AppSpacing.xxs,
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(3),
@@ -408,10 +387,10 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
       child: ListView.separated(
         controller: _membersScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(right: 12),
+        padding: const EdgeInsets.only(right: AppSpacing.medium),
         itemCount: members.length,
         separatorBuilder: (context, index) => const Divider(
-          color: Color(0xFFF1F5F9),
+          color: AppColors.neutralLight,
           height: 1,
         ),
         itemBuilder: (context, index) {
@@ -419,7 +398,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
         final isScanned = member.badgeNumber != null;
 
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
           child: Row(
             children: [
               // Initials Avatar
@@ -427,7 +406,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                 radius: 18,
                 backgroundColor: isScanned
                     ? AppColors.primaryLight
-                    : const Color(0xFFF1F5F9),
+                    : AppColors.neutralLight,
                 child: Text(
                   member.initials,
                   style: TextStyle(
@@ -437,7 +416,7 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.mediumLarge),
 
               // Name & Subtitle
               Expanded(
@@ -446,19 +425,12 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                   children: [
                     Text(
                       member.name,
-                      style: const TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.cardTitle,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       member.subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textGrey,
-                        fontSize: 12,
-                      ),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
@@ -471,14 +443,10 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                   color: AppColors.primary,
                   size: 18,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.xxs),
                 Text(
                   member.badgeNumber!,
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.link,
                 ),
               ] else ...[
                 OutlinedButton(
@@ -487,21 +455,17 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
                     backgroundColor: Colors.white,
                     side: const BorderSide(
                         color: AppColors.primary, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadius.smallRadius,
                     ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
+                      horizontal: AppSpacing.mediumLarge,
+                      vertical: AppSpacing.semiMedium,
                     ),
                   ),
                   child: const Text(
                     'Scan ID + card',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.link,
                   ),
                 ),
               ],
@@ -527,19 +491,18 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
           ),
           label: const Text(
             DummyData.addWalkInMemberButtonText,
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
         ),
 
@@ -555,22 +518,21 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.extraLarge,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
           child: const Text(
             'Cancel',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
 
         // Punch in 5 members (Formatted neatly without awkward wrapping/overlap)
         ElevatedButton(
@@ -578,18 +540,17 @@ class _GroupCheckinScreenState extends State<GroupCheckinScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
           ),
           child: const Text(
             DummyData.punchInMembersButtonText,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.primaryButton,
           ),
         ),
       ],

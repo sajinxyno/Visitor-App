@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/automatic_checks_card.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/screen_header.dart';
@@ -36,7 +39,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
           // Main Body Content
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -46,10 +49,10 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -66,48 +69,41 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // Scanner Dashed Box Area
                           Expanded(
                             child: DashedBox(
-                              borderRadius: 14,
+                              borderRadius: AppRadius.semiLarge,
                               color: const Color(0xFFCBD5E1),
                               child: Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 24,
+                                  horizontal: AppSpacing.screen,
+                                  vertical: AppSpacing.extraLarge,
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     // ID Graphic Illustration
                                     _buildIdGraphicIllustration(),
-                                    const SizedBox(height: 24),
+                                    const SizedBox(height: AppSpacing.extraLarge),
 
                                     // Neatly Formatted Title Text (No Overlap)
                                     const Text(
                                       DummyData.placeIdTitle,
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: AppColors.textDark,
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: AppTextStyles.screenTitle,
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: AppSpacing.small),
 
                                     // Neatly Formatted Subtitle Text
                                     const Text(
                                       DummyData.placeIdSubtitle,
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: AppColors.textGrey,
-                                        fontSize: 14,
-                                      ),
+                                      style: AppTextStyles.inputText,
                                     ),
-                                    const SizedBox(height: 20),
+                                    const SizedBox(height: AppSpacing.large),
 
                                     // Scan Now Action Button
                                     ElevatedButton.icon(
@@ -129,12 +125,11 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                                         backgroundColor: AppColors.primary,
                                         elevation: 0,
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                          vertical: 14,
+                                          horizontal: AppSpacing.extraLarge,
+                                          vertical: AppSpacing.mediumLarge,
                                         ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: AppRadius.smallRadius,
                                         ),
                                       ),
                                     ),
@@ -143,7 +138,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Scanner Footer Information
                           Row(
@@ -151,19 +146,13 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                             children: [
                               const Text(
                                 DummyData.idRetentionNotice,
-                                style: TextStyle(
-                                  color: AppColors.textGrey,
-                                  fontSize: 12,
-                                ),
+                                style: AppTextStyles.caption,
                               ),
                               GestureDetector(
                                 onTap: () {},
-                                child: const Text(
+                                child: Text(
                                   DummyData.manualEntryLink,
-                                  style: TextStyle(
-                                    color: AppColors.primary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
+                                  style: AppTextStyles.link.copyWith(
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
@@ -175,7 +164,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 24),
+                  const SizedBox(width: AppSpacing.extraLarge),
 
                   // Right Automatic Checks Column
                   Expanded(
@@ -203,11 +192,14 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
         });
       },
       child: Container(
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        margin: const EdgeInsets.only(right: AppSpacing.medium),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.large,
+          vertical: AppSpacing.semiMedium,
+        ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadius.extraLargeRadius,
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
           ),
@@ -230,7 +222,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
       height: 110,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.regularRadius,
         border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
         boxShadow: [
           BoxShadow(
@@ -240,7 +232,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.mediumLarge),
       child: Row(
         children: [
           // Photo Placeholder Box
@@ -249,10 +241,10 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
             height: 64,
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: AppRadius.xsRadius,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.medium),
 
           // Line Placeholders
           Expanded(
@@ -268,7 +260,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.semiMedium),
                 Container(
                   height: 7,
                   width: 75,
@@ -277,7 +269,7 @@ class _ScanIdScreenState extends State<ScanIdScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.small),
                 Container(
                   height: 7,
                   width: 50,

@@ -17,6 +17,15 @@ class AppColors {
   static const Color warning = Color(0xFFB45309);
   static const Color warningLight = Color(0xFFFEF3E2);
 
+  // Newly identified shared colors
+  static const Color darkNavy = Color(0xFF0F172A);
+  static const Color surfaceSubtle = Color(0xFFF8FAFC);
+  static const Color neutralLight = Color(0xFFF1F5F9);
+  static const Color warningAmber = Color(0xFFD97706);
+  static const Color warningAmberLight = Color(0xFFFEF3C7);
+  static const Color dangerBorder = Color(0xFFFCA5A5);
+  static const Color dangerSoft = Color(0xFFFEE2E2);
+
   // Alias for backward compatibility with initial setup
   static const Color textPrimary = textDark;
 }

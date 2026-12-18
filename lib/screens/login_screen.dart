@@ -55,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: AppRadius.mediumRadius,
                         ),
                         child: const Icon(
                           Icons.article_outlined,
@@ -98,7 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 1.15,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.regular),
                   Text(
                     DummyData.appDescription,
                     style: TextStyle(
@@ -117,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: 12,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     DummyData.versionInfo,
                     style: TextStyle(
@@ -139,17 +139,21 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   // Top Header with Language Button
                   Padding(
-                    padding: const EdgeInsets.only(top: 24, right: 32, left: 32),
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.extraLarge,
+                      right: AppSpacing.screen,
+                      left: AppSpacing.screen,
+                    ),
                     child: Align(
                       alignment: Alignment.topRight,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                          horizontal: AppSpacing.regular,
+                          vertical: AppSpacing.small,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.smallRadius,
                           border: Border.all(color: AppColors.border),
                         ),
                         child: const Text(
@@ -170,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 48,
-                          vertical: 24,
+                          vertical: AppSpacing.extraLarge,
                         ),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 440),
@@ -194,69 +198,58 @@ class _LoginScreenState extends State<LoginScreen> {
                                   fontSize: 14,
                                 ),
                               ),
-                              const SizedBox(height: 28),
+                              const SizedBox(height: AppSpacing.section),
 
                               // Staff ID or Username
                               const Text(
                                 DummyData.usernameLabel,
-                                style: TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTextStyles.inputLabel,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.small),
                               TextField(
                                 controller: _usernameController,
                                 style: const TextStyle(
                                   color: AppColors.textDark,
                                   fontSize: 14,
                                 ),
-                                decoration: InputDecoration(
+                                decoration: const InputDecoration(
                                   hintText: DummyData.usernameHint,
-                                  hintStyle: const TextStyle(
+                                  hintStyle: TextStyle(
                                     color: AppColors.textGrey,
                                     fontSize: 14,
                                   ),
                                   filled: true,
                                   fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
+                                  contentPadding: AppSpacing.inputPadding,
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.primary,
                                       width: 1.5,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: AppSpacing.large),
 
                               // Password
                               const Text(
                                 DummyData.passwordLabel,
-                                style: TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTextStyles.inputLabel,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.small),
                               TextField(
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
@@ -272,25 +265,22 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   filled: true,
                                   fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                  contentPadding: AppSpacing.inputPadding,
+                                  border: const OutlineInputBorder(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                  enabledBorder: const OutlineInputBorder(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                  focusedBorder: const OutlineInputBorder(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.primary,
                                       width: 1.5,
                                     ),
@@ -314,18 +304,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: AppSpacing.large),
 
                               // Shift Dropdown
                               const Text(
                                 DummyData.shiftLabel,
-                                style: TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTextStyles.inputLabel,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.small),
                               DropdownButtonFormField<String>(
                                 initialValue: _selectedShift,
                                 icon: const Icon(
@@ -333,33 +319,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: AppColors.textGrey,
                                 ),
                                 dropdownColor: AppColors.surface,
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                decoration: InputDecoration(
+                                style: AppTextStyles.inputText,
+                                decoration: const InputDecoration(
                                   filled: true,
                                   fillColor: AppColors.surface,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
+                                  contentPadding: AppSpacing.inputPadding,
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                    borderSide: const BorderSide(
+                                    borderRadius: AppRadius.smallRadius,
+                                    borderSide: BorderSide(
                                       color: AppColors.primary,
                                       width: 1.5,
                                     ),
@@ -379,7 +358,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   }
                                 },
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: AppSpacing.extraLarge),
 
                               // Sign in Button
                               SizedBox(
@@ -390,8 +369,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primary,
                                     elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: AppRadius.smallRadius,
                                     ),
                                   ),
                                   child: const Text(
@@ -404,7 +383,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: AppSpacing.large),
 
                               // Divider "or"
                               const Row(
@@ -416,7 +395,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 16),
+                                    padding: AppSpacing.horizontalRegular,
                                     child: Text(
                                       DummyData.dividerText,
                                       style: TextStyle(
@@ -433,7 +412,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: AppSpacing.large),
 
                               // Card Reader Button
                               SizedBox(
@@ -446,8 +425,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     side: const BorderSide(
                                       color: AppColors.border,
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: AppRadius.smallRadius,
                                     ),
                                   ),
                                   child: const Row(
@@ -471,7 +450,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: AppSpacing.extraLarge),
 
                               // Footer Help Text
                               const Center(

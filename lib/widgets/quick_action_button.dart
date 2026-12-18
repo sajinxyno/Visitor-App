@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class QuickActionButton extends StatelessWidget {
   final IconData icon;
@@ -19,14 +22,14 @@ class QuickActionButton extends StatelessWidget {
       height: 52,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.mediumRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.mediumRadius,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -35,15 +38,11 @@ class QuickActionButton extends StatelessWidget {
                 color: AppColors.primary,
                 size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.small),
               Flexible(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.inputLabel,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

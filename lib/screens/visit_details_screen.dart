@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/step_indicator.dart';
@@ -83,7 +86,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           // Main Layout Area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.large),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -95,32 +98,32 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _buildIdDocumentCard(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
                           _buildLivePhotoCard(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
                           _buildTemporaryAccessCard(),
                         ],
                       ),
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Side: Visitor Details Form
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(22),
+                      padding: AppSpacing.paddingCard,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Form Header
                           _buildVisitorDetailsHeader(),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // Form Grid (3 Columns)
                           Expanded(
@@ -129,14 +132,14 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   _buildFormGrid(),
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
                                   _buildDurationSection(),
                                 ],
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Action Bar
                           _buildBottomActionBar(),
@@ -160,10 +163,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   /// 1. ID document card with 2 dashed boxes & OCR toggle switch
   Widget _buildIdDocumentCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -175,42 +178,36 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             children: [
               const Text(
                 'ID document',
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.cardHeading,
               ),
               GestureDetector(
                 onTap: () {},
                 child: const Text(
                   'Rescan',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.link,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.mediumLarge),
 
           // Dashed Front & Back Boxes
           Row(
             children: [
               Expanded(
                 child: DashedBox(
-                  borderRadius: 12,
+                  borderRadius: AppRadius.regular,
                   color: const Color(0xFFCBD5E1),
                   strokeWidth: 1.5,
                   child: Container(
                     height: 100,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 14, horizontal: 8),
+                      vertical: AppSpacing.mediumLarge,
+                      horizontal: AppSpacing.small,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: AppRadius.regularRadius,
                     ),
                     child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -220,34 +217,32 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                           color: AppColors.textGrey,
                           size: 28,
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: AppSpacing.small),
                         Text(
                           'QID front · captured',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textGrey,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppTextStyles.smallCaption,
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.medium),
               Expanded(
                 child: DashedBox(
-                  borderRadius: 12,
+                  borderRadius: AppRadius.regular,
                   color: const Color(0xFFCBD5E1),
                   strokeWidth: 1.5,
                   child: Container(
                     height: 100,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 14, horizontal: 8),
+                      vertical: AppSpacing.mediumLarge,
+                      horizontal: AppSpacing.small,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: AppRadius.regularRadius,
                     ),
                     child: const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -257,15 +252,11 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                           color: AppColors.textGrey,
                           size: 28,
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: AppSpacing.small),
                         Text(
                           'QID back · captured',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textGrey,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: AppTextStyles.smallCaption,
                         ),
                       ],
                     ),
@@ -274,15 +265,18 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.mediumLarge),
 
           // OCR Auto-fill Section
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.mediumLarge,
+              vertical: AppSpacing.semiMedium,
+            ),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFF1F5F9)),
+              color: AppColors.surfaceSubtle,
+              borderRadius: AppRadius.regularRadius,
+              border: Border.all(color: AppColors.neutralLight),
             ),
             child: Row(
               children: [
@@ -292,19 +286,12 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                     children: [
                       Text(
                         'OCR auto-fill',
-                        style: TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.cardTitle,
                       ),
                       SizedBox(height: 2),
                       Text(
                         'Optional add-on · reads the ID for you',
-                        style: TextStyle(
-                          color: AppColors.textGrey,
-                          fontSize: 11,
-                        ),
+                        style: AppTextStyles.smallCaption,
                       ),
                     ],
                   ),
@@ -335,10 +322,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   /// 2. Live photo with automatic checks
   Widget _buildLivePhotoCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -349,8 +336,8 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             width: 90,
             height: 105,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.neutralLight,
+              borderRadius: AppRadius.regularRadius,
             ),
             child: const Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -360,19 +347,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                   color: AppColors.textGrey,
                   size: 26,
                 ),
-                SizedBox(height: 6),
+                SizedBox(height: AppSpacing.xxs),
                 Text(
                   'Live photo',
-                  style: TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.smallCaption,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpacing.regular),
 
           // Checklist
           Expanded(
@@ -381,9 +364,9 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _buildCheckRow('Not on blacklist'),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.semiMedium),
                 _buildCheckRow('ID valid to 03/2028'),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.semiMedium),
                 _buildCheckRow('Returning visitor · 4 visits'),
               ],
             ),
@@ -401,7 +384,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           color: AppColors.primary,
           size: 18,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.small),
         Expanded(
           child: Text(
             text,
@@ -420,10 +403,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   /// 3. Temporary access card
   Widget _buildTemporaryAccessCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -437,14 +420,14 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.medium),
 
           // Access Card Pill Box
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.mediumLarge),
             decoration: BoxDecoration(
               color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.regularRadius,
               border: Border.all(color: AppColors.primary, width: 1.5),
             ),
             child: Row(
@@ -454,7 +437,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                   height: 38,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.smallRadius,
                   ),
                   child: const Icon(
                     Icons.contactless_outlined,
@@ -462,7 +445,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                     size: 24,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: AppSpacing.mediumLarge),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +473,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.mediumLarge),
 
           // Print Visitor Badge Checkbox
           GestureDetector(
@@ -525,14 +508,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                         )
                       : null,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.semiMedium),
                 const Text(
                   'Print visitor badge',
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.body,
                 ),
               ],
             ),
@@ -552,17 +531,16 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       children: [
         const Text(
           'Visitor details',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.sectionTitle,
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.medium,
+            vertical: AppSpacing.xxs,
+          ),
           decoration: BoxDecoration(
             color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.extraLargeRadius,
           ),
           child: const Row(
             mainAxisSize: MainAxisSize.min,
@@ -572,7 +550,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 size: 15,
                 color: AppColors.primary,
               ),
-              SizedBox(width: 6),
+              SizedBox(width: AppSpacing.xxs),
               Text(
                 'Filled from Qatar ID — please check',
                 style: TextStyle(
@@ -601,7 +579,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 isAutoFilled: true,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
                 label: 'Name (Arabic)',
@@ -611,7 +589,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 textDirection: TextDirection.rtl,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
                 label: 'QID number',
@@ -621,7 +599,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.mediumLarge),
 
         // Row 2
         Row(
@@ -633,7 +611,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 isAutoFilled: true,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
                 label: 'Date of birth',
@@ -641,7 +619,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 isAutoFilled: true,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
                 label: 'ID expiry',
@@ -651,7 +629,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.mediumLarge),
 
         // Row 3
         Row(
@@ -663,7 +641,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 isAutoFilled: false,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
                 label: 'Company / organisation',
@@ -671,7 +649,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 isAutoFilled: false,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildDropdownField(
                 label: 'Visitor type',
@@ -684,7 +662,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.mediumLarge),
 
         // Row 4
         Row(
@@ -703,7 +681,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 },
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildDropdownField(
                 label: 'Meeting with (host)',
@@ -714,7 +692,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 },
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildDropdownField(
                 label: 'Purpose of visit',
@@ -751,18 +729,14 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xxs),
         Container(
           height: 46,
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(color: borderColor, width: 1),
           ),
           child: TextField(
@@ -776,7 +750,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
             decoration: const InputDecoration(
               contentPadding:
-                  EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge, vertical: AppSpacing.medium),
               border: InputBorder.none,
               isDense: true,
             ),
@@ -798,19 +772,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xxs),
         Container(
           height: 46,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(color: AppColors.border, width: 1),
           ),
           child: DropdownButtonHideUnderline(
@@ -853,16 +823,12 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       children: [
         const Text(
           'Expected duration',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.semiMedium),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpacing.semiMedium,
+          runSpacing: AppSpacing.semiMedium,
           children: List.generate(options.length, (index) {
             final isSelected = index == _selectedDurationIndex;
             return GestureDetector(
@@ -873,7 +839,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               },
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: AppSpacing.semiMedium),
                 decoration: BoxDecoration(
                   color: isSelected ? AppColors.primary : Colors.white,
                   borderRadius: BorderRadius.circular(22),
@@ -908,14 +874,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           color: AppColors.primary,
           size: 18,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.small),
         const Text(
           'Walk-in · Omar Farouk will be asked to approve',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTextStyles.link,
         ),
 
         const Spacer(),
@@ -930,22 +892,21 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.extraLarge,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
           child: const Text(
             'Cancel',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
 
         // Confirm Punch In Button
         ElevatedButton(
@@ -953,9 +914,12 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
           ),
           child: const Row(
@@ -966,14 +930,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 color: Colors.white,
                 size: 18,
               ),
-              SizedBox(width: 8),
+              SizedBox(width: AppSpacing.small),
               Text(
                 'Confirm Punch In · 11:04',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.primaryButton,
               ),
             ],
           ),

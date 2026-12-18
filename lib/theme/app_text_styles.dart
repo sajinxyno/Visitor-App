@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
@@ -16,6 +15,20 @@ class AppTextStyles {
   static const TextStyle sectionTitle = TextStyle(
     color: AppColors.textDark,
     fontSize: 20,
+    fontWeight: FontWeight.bold,
+  );
+
+  // Sub-section header
+  static const TextStyle headerTitle = TextStyle(
+    color: AppColors.textDark,
+    fontSize: 18,
+    fontWeight: FontWeight.bold,
+  );
+
+  // Medium card heading
+  static const TextStyle cardHeading = TextStyle(
+    color: AppColors.textDark,
+    fontSize: 16,
     fontWeight: FontWeight.bold,
   );
 

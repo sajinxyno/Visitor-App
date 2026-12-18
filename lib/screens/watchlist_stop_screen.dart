@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class WatchlistStopScreen extends StatelessWidget {
   const WatchlistStopScreen({super.key});
@@ -17,7 +20,7 @@ class WatchlistStopScreen extends StatelessWidget {
           // Main Body Content
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -27,10 +30,10 @@ class WatchlistStopScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -43,16 +46,12 @@ class WatchlistStopScreen extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpacing.xxs),
                           const Text(
                             DummyData.watchlistAlertSubtitle,
-                            style: TextStyle(
-                              color: AppColors.textGrey,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: AppTextStyles.subtitle,
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // "What to do now" Banner Box
                           Expanded(
@@ -61,7 +60,7 @@ class WatchlistStopScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // Bottom Call Buttons Row
                           _buildActionButtons(),
@@ -70,7 +69,7 @@ class WatchlistStopScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Card (Person Info & Reason)
                   Expanded(
@@ -78,10 +77,10 @@ class WatchlistStopScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -99,17 +98,17 @@ class WatchlistStopScreen extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: AppSpacing.regular),
 
                                   // Live Photo & Person Details
                                   _buildPersonInfoRow(),
 
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: AppSpacing.extraLarge),
                                   const Divider(
                                     color: AppColors.border,
                                     height: 1,
                                   ),
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: AppSpacing.extraLarge),
 
                                   // Why this stopped
                                   const Text(
@@ -120,7 +119,7 @@ class WatchlistStopScreen extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: AppSpacing.small),
                                   const Text(
                                     DummyData.whyThisStoppedDesc,
                                     style: TextStyle(
@@ -135,7 +134,7 @@ class WatchlistStopScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Auto Update Status Notice Banner
                           _buildAutoUpdateNotice(),
@@ -156,7 +155,10 @@ class WatchlistStopScreen extends StatelessWidget {
   Widget _buildRedHeader() {
     return Container(
       color: AppColors.danger,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.extraLarge,
+        vertical: AppSpacing.mediumLarge,
+      ),
       child: const Row(
         children: [
           Icon(
@@ -164,7 +166,7 @@ class WatchlistStopScreen extends StatelessWidget {
             color: Colors.white,
             size: 24,
           ),
-          SizedBox(width: 12),
+          SizedBox(width: AppSpacing.medium),
           Text(
             DummyData.watchlistHeaderTitle,
             style: TextStyle(
@@ -187,7 +189,7 @@ class WatchlistStopScreen extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.small),
                   Text(
                     '·',
                     style: TextStyle(
@@ -196,7 +198,7 @@ class WatchlistStopScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.small),
                   Text(
                     DummyData.watchlistHeaderTime,
                     style: TextStyle(
@@ -220,12 +222,12 @@ class WatchlistStopScreen extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.large),
       decoration: BoxDecoration(
-        color: AppColors.dangerLight,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.dangerSoft,
+        borderRadius: AppRadius.semiLargeRadius,
         border: Border.all(
-          color: const Color(0xFFFCA5A5).withValues(alpha: 0.5),
+          color: AppColors.dangerBorder.withValues(alpha: 0.5),
         ),
       ),
       child: Column(
@@ -239,11 +241,11 @@ class WatchlistStopScreen extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.regular),
           ...List.generate(instructions.length, (index) {
             return Padding(
               padding: EdgeInsets.only(
-                bottom: index < instructions.length - 1 ? 14 : 0,
+                bottom: index < instructions.length - 1 ? AppSpacing.mediumLarge : 0,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +267,7 @@ class WatchlistStopScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.medium),
                   Expanded(
                     child: Text(
                       instructions[index],
@@ -296,12 +298,12 @@ class WatchlistStopScreen extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.mediumRadius,
               border: Border.all(color: AppColors.border, width: 1.5),
             ),
             child: InkWell(
               onTap: () {},
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.mediumRadius,
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -327,7 +329,7 @@ class WatchlistStopScreen extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
 
         // Solid Red Call Security Button
         Expanded(
@@ -335,11 +337,11 @@ class WatchlistStopScreen extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               color: AppColors.danger,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.mediumRadius,
             ),
             child: InkWell(
               onTap: () {},
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.mediumRadius,
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -377,8 +379,8 @@ class WatchlistStopScreen extends StatelessWidget {
           width: 90,
           height: 105,
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(12),
+            color: AppColors.neutralLight,
+            borderRadius: AppRadius.regularRadius,
           ),
           alignment: Alignment.center,
           child: const Text(
@@ -390,36 +392,24 @@ class WatchlistStopScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.personAtDeskName,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.sectionTitle,
               ),
-              SizedBox(height: 4),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 DummyData.personAtDeskQid,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.body,
               ),
-              SizedBox(height: 4),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 DummyData.personAtDeskHost,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.body,
               ),
             ],
           ),
@@ -431,23 +421,26 @@ class WatchlistStopScreen extends StatelessWidget {
   /// Bottom Notice Banner
   Widget _buildAutoUpdateNotice() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.regular,
+        vertical: AppSpacing.mediumLarge,
       ),
-      child:  Row(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSubtle,
+        borderRadius: AppRadius.regularRadius,
+      ),
+      child: Row(
         children: [
           Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: Color(0xFFD97706),
+            width: AppSpacing.small,
+            height: AppSpacing.small,
+            decoration: const BoxDecoration(
+              color: AppColors.warningAmber,
               shape: BoxShape.circle,
             ),
           ),
-          SizedBox(width: 12),
-          Expanded(
+          const SizedBox(width: AppSpacing.medium),
+          const Expanded(
             child: Text(
               DummyData.autoUpdateNotice,
               style: TextStyle(

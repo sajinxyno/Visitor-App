@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:visitor_app/screens/card_stock_screen.dart';
-import 'package:visitor_app/screens/login_screen.dart';
-import 'package:visitor_app/screens/scan_id_screen.dart';
+import 'package:visitor_app/screens/watchlist_stop_screen.dart';
 import 'theme/app_colors.dart';
 
 void main() async {
@@ -31,7 +29,7 @@ class VisitorApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const CardStockScreen(),
+      home: const WatchlistStopScreen(),
     );
   }
 }

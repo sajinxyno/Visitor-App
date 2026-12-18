@@ -1,15 +1,14 @@
-
-
-
-
 import 'package:flutter/material.dart';
 
 class AppSpacing {
   AppSpacing._();
   // Basic spacing values
+  static const double xxs = 6.0;
   static const double xs = 4.0;
   static const double small = 8.0;
+  static const double semiMedium = 10.0;
   static const double medium = 12.0;
+  static const double mediumLarge = 14.0;
   static const double regular = 16.0;
   static const double large = 20.0;
   static const double extraLarge = 24.0;
@@ -25,6 +24,9 @@ class AppSpacing {
 
   static const EdgeInsets paddingLarge =
   EdgeInsets.all(large);
+
+  static const EdgeInsets paddingCard =
+  EdgeInsets.all(22.0);
 
   static const EdgeInsets paddingScreen =
   EdgeInsets.all(extraLarge);
