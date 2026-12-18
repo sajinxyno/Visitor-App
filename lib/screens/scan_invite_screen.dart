@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class ScanInviteScreen extends StatefulWidget {
@@ -46,7 +49,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
           // Main Content
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -59,7 +62,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                         Expanded(
                           child: _buildCameraScannerCard(),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.regular),
 
                         // Manual Entry Box
                         _buildManualEntryCard(),
@@ -67,29 +70,29 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Column: Found Invitation & Before Entry Checklist
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Top Banner & Visitor Profile Header
                           _buildInvitationHeader(),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // 3 Summary Cards Row (Invited by, Purpose, Scheduled)
                           _buildSummaryInfoRow(),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // Before Entry Checklist Steps
                           Expanded(
@@ -98,7 +101,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Action Buttons
                           _buildBottomActionButtons(context),
@@ -127,10 +130,10 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.darkNavy,
+        borderRadius: AppRadius.largeRadius,
       ),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.extraLarge),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -225,14 +228,14 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildQrFinderSquare(color: softGrey),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.medium),
                         _buildQrFinderSquare(color: softGrey),
                       ],
                     ),
 
                     // Gap between rows with laser scan line extending past icon
                     SizedBox(
-                      height: 14,
+                      height: AppSpacing.mediumLarge,
                       width: 140, // Extends past the 80px QR icon on both sides
                       child: Center(
                         child: Container(
@@ -255,7 +258,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buildQrFinderSquare(color: softGrey),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.medium),
                         SizedBox(
                           width: 34,
                           height: 34,
@@ -291,7 +294,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           const Text(
             DummyData.holdQrInstructionsSubtitle,
             textAlign: TextAlign.center,
@@ -300,7 +303,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
               fontSize: 12,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.medium),
         ],
       ),
     );
@@ -327,10 +330,10 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
   /// Manual Invite Code Entry Box
   Widget _buildManualEntryCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -344,7 +347,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.semiMedium),
           Row(
             children: [
               Expanded(
@@ -352,7 +355,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                   height: 46,
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.mediumRadius,
                     border: Border.all(color: AppColors.border),
                   ),
                   child: TextField(
@@ -365,14 +368,14 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                     ),
                     decoration: const InputDecoration(
                       contentPadding:
-                          EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge, vertical: AppSpacing.medium),
                       border: InputBorder.none,
                       isDense: true,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.semiMedium),
               ElevatedButton(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
@@ -380,19 +383,15 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 22,
-                    vertical: 14,
+                    vertical: AppSpacing.mediumLarge,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumRadius,
                   ),
                 ),
                 child: const Text(
                   'Find',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.primaryButton,
                 ),
               ),
             ],
@@ -414,10 +413,13 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
         // Status Pill Banner
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.regular,
+            vertical: AppSpacing.medium,
+          ),
           decoration: BoxDecoration(
             color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.regularRadius,
           ),
           child: const Row(
             children: [
@@ -426,28 +428,24 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                 color: AppColors.primary,
                 size: 18,
               ),
-              SizedBox(width: 10),
+              SizedBox(width: AppSpacing.semiMedium),
               Expanded(
                 child: Text(
                   DummyData.invitationFoundBanner,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.link,
                 ),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.regular),
 
         // Visitor Avatar & Info
         Row(
           children: [
             CircleAvatar(
-              radius: 24,
+              radius: AppSpacing.extraLarge,
               backgroundColor: AppColors.primaryLight,
               child: Text(
                 DummyData.inviteVisitorInitials,
@@ -458,26 +456,18 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpacing.mediumLarge),
             const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   DummyData.inviteVisitorName,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.screenTitle,
                 ),
                 SizedBox(height: 2),
                 Text(
                   DummyData.inviteVisitorSubtitle,
-                  style: TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.subtitle,
                 ),
               ],
             ),
@@ -490,11 +480,11 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
   /// 3 Summary Cards Row (Invited by, Purpose, Scheduled)
   Widget _buildSummaryInfoRow() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        color: AppColors.surfaceSubtle,
+        borderRadius: AppRadius.regularRadius,
+        border: Border.all(color: AppColors.neutralLight),
       ),
       child: Row(
         children: [
@@ -508,7 +498,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
           Container(height: 36, width: 1, color: AppColors.border),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: AppSpacing.regular),
               child: _buildSummaryBox(
                 label: 'Purpose',
                 title: DummyData.invitePurpose,
@@ -519,7 +509,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
           Container(height: 36, width: 1, color: AppColors.border),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: AppSpacing.regular),
               child: _buildSummaryBox(
                 label: 'Scheduled',
                 title: DummyData.inviteScheduledTime,
@@ -542,29 +532,18 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textGrey,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.smallCaption,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.cardTitle,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: const TextStyle(
-            color: AppColors.textGrey,
-            fontSize: 12,
-          ),
+          style: AppTextStyles.caption,
           overflow: TextOverflow.ellipsis,
         ),
       ],
@@ -578,20 +557,16 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
       children: [
         const Text(
           'Before entry',
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.cardTitle,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.medium),
 
         // Step 1: Confirm identity (Active step with button)
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.regular),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.regularRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -600,79 +575,68 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                 width: 26,
                 height: 26,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFEF3C7),
+                  color: AppColors.warningAmberLight,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: const Text(
                   '1',
                   style: TextStyle(
-                    color: Color(0xFFD97706),
+                    color: AppColors.warningAmber,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.mediumLarge),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Confirm identity',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.cardTitle,
                     ),
                     SizedBox(height: 2),
                     Text(
                       "Scan the visitor's QID so it matches the invitation",
-                      style: TextStyle(
-                        color: AppColors.textGrey,
-                        fontSize: 12,
-                      ),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.medium),
               OutlinedButton(
                 onPressed: () {},
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: const BorderSide(color: AppColors.primary, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.smallRadius,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+                    horizontal: AppSpacing.regular,
+                    vertical: AppSpacing.semiMedium,
                   ),
                 ),
                 child: const Text(
                   'Scan QID',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.link,
                 ),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.medium),
 
         // Step 2: Host already approved (Completed step)
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.regular),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFF1F5F9)),
+            color: AppColors.surfaceSubtle,
+            borderRadius: AppRadius.regularRadius,
+            border: Border.all(color: AppColors.neutralLight),
           ),
           child: Row(
             children: [
@@ -690,26 +654,19 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                   size: 16,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.mediumLarge),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Host already approved',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.cardTitle,
                     ),
                     SizedBox(height: 2),
                     Text(
                       'Pre-registered visits skip the approval step; host gets an arrival alert',
-                      style: TextStyle(
-                        color: AppColors.textGrey,
-                        fontSize: 12,
-                      ),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
@@ -718,15 +675,15 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.medium),
 
         // Step 3: Issue access card (Pending step)
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.regular),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFF1F5F9)),
+            color: AppColors.surfaceSubtle,
+            borderRadius: AppRadius.regularRadius,
+            border: Border.all(color: AppColors.neutralLight),
           ),
           child: Row(
             children: [
@@ -734,7 +691,7 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                 width: 26,
                 height: 26,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F9),
+                  color: AppColors.neutralLight,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -747,26 +704,19 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.mediumLarge),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Issue access card',
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.cardTitle,
                     ),
                     SizedBox(height: 2),
                     Text(
                       'Tap a card on the reader · next free card V-0158',
-                      style: TextStyle(
-                        color: AppColors.textGrey,
-                        fontSize: 12,
-                      ),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
@@ -792,38 +742,36 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.extraLarge,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
           child: const Text(
             'Cancel',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
         ElevatedButton(
           onPressed: () {},
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
           ),
           child: const Text(
             'Confirm Punch In',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.primaryButton,
           ),
         ),
       ],

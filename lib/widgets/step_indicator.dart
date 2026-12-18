@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+
 
 class StepIndicator extends StatelessWidget {
   final List<String> steps;
@@ -26,8 +28,8 @@ class StepIndicator extends StatelessWidget {
           children: [
             // Circle Number
             Container(
-              width: 24,
-              height: 24,
+              width: AppSpacing.extraLarge,
+              height: AppSpacing.extraLarge,
               decoration: BoxDecoration(
                 color: isCompletedOrCurrent ? AppColors.primary : Colors.transparent,
                 shape: BoxShape.circle,
@@ -46,7 +48,7 @@ class StepIndicator extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.small),
 
             // Step Label
             Text(
@@ -60,13 +62,13 @@ class StepIndicator extends StatelessWidget {
 
             // Connecting Divider (if not last)
             if (index < steps.length - 1) ...[
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.regular),
               Container(
-                width: 32,
+                width: AppSpacing.screen,
                 height: 1,
                 color: AppColors.border,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.regular),
             ],
           ],
         );

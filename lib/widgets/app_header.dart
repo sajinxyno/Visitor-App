@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class AppHeader extends StatelessWidget {
   final VoidCallback? onSignOut;
@@ -11,16 +14,19 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.extraLarge,
+        vertical: AppSpacing.medium,
+      ),
       child: Row(
         children: [
           // Logo & Location
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.smallRadius,
             ),
             child: const Icon(
               Icons.article_outlined,
@@ -28,24 +34,17 @@ class AppHeader extends StatelessWidget {
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.medium),
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.receptionTitle,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.cardHeading,
               ),
               Text(
                 DummyData.deskLocation,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 12,
-                ),
+                style: AppTextStyles.caption,
               ),
             ],
           ),
@@ -57,27 +56,20 @@ class AppHeader extends StatelessWidget {
             children: [
               const Text(
                 DummyData.currentTime,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.sectionTitle,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.semiMedium),
               const Text(
                 DummyData.currentDate,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 13,
-                ),
+                style: AppTextStyles.subtitle,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.regular),
               Container(
                 height: 20,
                 width: 1,
                 color: AppColors.border,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.regular),
               Row(
                 children: [
                   Container(
@@ -88,14 +80,10 @@ class AppHeader extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.xxs),
                   const Text(
                     'Online',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTextStyles.link,
                   ),
                 ],
               ),
@@ -108,10 +96,13 @@ class AppHeader extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.mediumLarge,
+                  vertical: AppSpacing.xxs,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadius.xsRadius,
                   border: Border.all(color: AppColors.border),
                 ),
                 child: const Text(
@@ -123,11 +114,11 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.regular),
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 16,
+                    radius: AppSpacing.regular,
                     backgroundColor: AppColors.navy,
                     child: Text(
                       DummyData.currentStaff.initials,
@@ -138,7 +129,7 @@ class AppHeader extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.semiMedium),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -152,16 +143,13 @@ class AppHeader extends StatelessWidget {
                       ),
                       Text(
                         DummyData.currentStaff.shift,
-                        style: const TextStyle(
-                          color: AppColors.textGrey,
-                          fontSize: 11,
-                        ),
+                        style: AppTextStyles.smallCaption,
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: AppSpacing.large),
               TextButton(
                 onPressed: onSignOut,
                 style: TextButton.styleFrom(
@@ -169,12 +157,9 @@ class AppHeader extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text(
+                child: Text(
                   'Sign out',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: AppTextStyles.link.copyWith(
                     decoration: TextDecoration.underline,
                     decorationColor: AppColors.primary,
                   ),
@@ -187,4 +172,3 @@ class AppHeader extends StatelessWidget {
     );
   }
 }
-

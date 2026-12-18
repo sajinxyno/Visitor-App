@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
 import '../widgets/app_header.dart';
 import '../widgets/punch_card.dart';
 import '../widgets/quick_action_button.dart';
@@ -38,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // Main Body Content
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -59,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () {},
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.regular),
 
                         // Punch Out Card
                         Expanded(
@@ -72,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () {},
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.regular),
 
                         // Quick Action Buttons Row
                         Row(
@@ -84,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onTap: () {},
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.medium),
                             Expanded(
                               child: QuickActionButton(
                                 icon: Icons.person_add_outlined,
@@ -92,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 onTap: () {},
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.medium),
                             Expanded(
                               child: QuickActionButton(
                                 icon: Icons.credit_card_outlined,
@@ -106,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 24),
+                  const SizedBox(width: AppSpacing.extraLarge),
 
                   // Right Column: Visitor Stats, Tabs, Search & Scrollable List
                   Expanded(
@@ -114,10 +116,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppSpacing.large),
                       child: Column(
                         children: [
                           // Stats Header Panel
@@ -126,17 +128,17 @@ class _HomeScreenState extends State<HomeScreen> {
                             cardsAtDesk: stats.cardsAtDesk,
                             overstays: stats.overstays,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Tabs & Search Bar Row
                           Row(
                             children: [
                               // Segmented Tab Selector
                               Container(
-                                padding: const EdgeInsets.all(4),
+                                padding: const EdgeInsets.all(AppSpacing.xs),
                                 decoration: BoxDecoration(
                                   color: AppColors.background,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.smallRadius,
                                 ),
                                 child: Row(
                                   children: [
@@ -151,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: AppSpacing.regular),
 
                               // Search Bar
                               Expanded(
@@ -161,39 +163,38 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: AppColors.textDark,
                                     fontSize: 13,
                                   ),
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: 'Name, mobile or card no.',
-                                    hintStyle: const TextStyle(
+                                    hintStyle: TextStyle(
                                       color: AppColors.textGrey,
                                       fontSize: 13,
                                     ),
-                                    prefixIcon: const Icon(
+                                    prefixIcon: Icon(
                                       Icons.search,
                                       color: AppColors.textGrey,
                                       size: 18,
                                     ),
                                     filled: true,
                                     fillColor: AppColors.surface,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 10,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.mediumLarge,
+                                      vertical: AppSpacing.semiMedium,
                                     ),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                      borderSide: const BorderSide(
+                                      borderRadius: AppRadius.smallRadius,
+                                      borderSide: BorderSide(
                                         color: AppColors.border,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                      borderSide: const BorderSide(
+                                      borderRadius: AppRadius.smallRadius,
+                                      borderSide: BorderSide(
                                         color: AppColors.border,
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                      borderSide: const BorderSide(
+                                      borderRadius: AppRadius.smallRadius,
+                                      borderSide: BorderSide(
                                         color: AppColors.primary,
                                         width: 1.5,
                                       ),
@@ -203,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.medium),
 
                           // Scrollable Visitor List
                           Expanded(
@@ -212,8 +213,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               separatorBuilder: (context, index) => const Divider(
                                 color: AppColors.border,
                                 height: 1,
-                                indent: 16,
-                                endIndent: 16,
+                                indent: AppSpacing.regular,
+                                endIndent: AppSpacing.regular,
                               ),
                               itemBuilder: (context, index) {
                                 return VisitorTile(
@@ -244,10 +245,13 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.regular,
+          vertical: AppSpacing.small,
+        ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: AppRadius.xsRadius,
           boxShadow: isSelected
               ? [
                   BoxShadow(

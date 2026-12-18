@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class CardStockScreen extends StatefulWidget {
@@ -55,13 +58,13 @@ class _CardStockScreenState extends State<CardStockScreen> {
           // Main Body Layout
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Column(
                 children: [
                   // Top Row: 4 Metric Cards
                   _buildMetricCardsRow(),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.large),
 
                   // Lower Section: Table Card (Left) & Quick Actions (Right)
                   Expanded(
@@ -74,27 +77,27 @@ class _CardStockScreenState extends State<CardStockScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: AppRadius.largeRadius,
                               border: Border.all(color: AppColors.border),
                             ),
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(AppSpacing.large),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // Filter Pills Row
                                 _buildFilterPillsRow(),
 
-                                const SizedBox(height: 16),
+                                const SizedBox(height: AppSpacing.regular),
 
                                 // Table Header Row
                                 _buildTableHeaderRow(),
 
-                                const SizedBox(height: 10),
+                                const SizedBox(height: AppSpacing.semiMedium),
                                 const Divider(
                                   color: AppColors.border,
                                   height: 1,
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: AppSpacing.semiMedium),
 
                                 // Scrollable Table List with Always-Visible Thin Scrollbar
                                 Expanded(
@@ -108,11 +111,11 @@ class _CardStockScreenState extends State<CardStockScreen> {
                                       physics:
                                           const AlwaysScrollableScrollPhysics(),
                                       padding:
-                                          const EdgeInsets.only(right: 12),
+                                          const EdgeInsets.only(right: AppSpacing.medium),
                                       itemCount: DummyData.cardStockItems.length,
                                       separatorBuilder: (context, index) =>
                                           const Divider(
-                                        color: Color(0xFFF1F5F9),
+                                        color: AppColors.neutralLight,
                                         height: 1,
                                       ),
                                       itemBuilder: (context, index) {
@@ -128,7 +131,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
                           ),
                         ),
 
-                        const SizedBox(width: 20),
+                        const SizedBox(width: AppSpacing.large),
 
                         // Right Column: Card Look Up Reader & Action Buttons
                         SizedBox(
@@ -138,7 +141,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
                               // Dark Navy Card Reader Card
                               _buildCardReaderCard(),
 
-                              const SizedBox(height: 14),
+                              const SizedBox(height: AppSpacing.mediumLarge),
 
                               // 4 Quick Action Buttons
                               _buildActionButton(
@@ -146,19 +149,19 @@ class _CardStockScreenState extends State<CardStockScreen> {
                                 iconColor: AppColors.primary,
                                 label: 'Add card to stock',
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppSpacing.semiMedium),
                               _buildActionButton(
                                 icon: Icons.error_outline,
                                 iconColor: AppColors.warning,
                                 label: 'Mark lost or damaged',
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppSpacing.semiMedium),
                               _buildActionButton(
                                 icon: Icons.sync,
                                 iconColor: AppColors.primary,
                                 label: 'Move cards to another desk',
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: AppSpacing.semiMedium),
                               _buildActionButton(
                                 icon: Icons.credit_card_outlined,
                                 iconColor: AppColors.primary,
@@ -194,7 +197,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             subtitle: 'Low-stock alert below 10',
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
         Expanded(
           child: _buildMetricCard(
             label: 'Issued now',
@@ -203,7 +206,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             subtitle: 'With visitors inside',
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
         Expanded(
           child: _buildMetricCard(
             label: 'Not returned',
@@ -212,7 +215,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             subtitle: 'Auto-disabled',
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
         Expanded(
           child: _buildMetricCard(
             label: 'Lost or damaged',
@@ -232,10 +235,13 @@ class _CardStockScreenState extends State<CardStockScreen> {
     required String subtitle,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.large,
+        vertical: AppSpacing.regular,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -244,13 +250,9 @@ class _CardStockScreenState extends State<CardStockScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.caption,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             value,
             style: TextStyle(
@@ -262,10 +264,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 11,
-            ),
+            style: AppTextStyles.smallCaption,
           ),
         ],
       ),
@@ -279,8 +278,8 @@ class _CardStockScreenState extends State<CardStockScreen> {
   /// Filter Pills Bar
   Widget _buildFilterPillsRow() {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpacing.semiMedium,
+      runSpacing: AppSpacing.semiMedium,
       children: List.generate(_filters.length, (index) {
         final isSelected = _selectedFilterIndex == index;
         return GestureDetector(
@@ -290,10 +289,13 @@ class _CardStockScreenState extends State<CardStockScreen> {
             });
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.regular,
+              vertical: AppSpacing.small,
+            ),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.primary : Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: AppRadius.extraLargeRadius,
               border: Border.all(
                 color: isSelected ? AppColors.primary : AppColors.border,
                 width: 1,
@@ -378,7 +380,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
   /// Individual table row item
   Widget _buildTableRow(CardStockItem item) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
       child: Row(
         children: [
           // Card no.
@@ -399,11 +401,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             width: 100,
             child: Text(
               item.type,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTextStyles.body,
             ),
           ),
 
@@ -412,11 +410,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             width: 180,
             child: Text(
               item.access,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTextStyles.body,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -434,11 +428,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
           Expanded(
             child: Text(
               item.holderOrLastUse,
-              style: const TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTextStyles.body,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -477,10 +467,13 @@ class _CardStockScreenState extends State<CardStockScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.semiMedium,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.regularRadius,
       ),
       child: Text(
         label,
@@ -503,10 +496,10 @@ class _CardStockScreenState extends State<CardStockScreen> {
       width: double.infinity,
       height: 150,
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.darkNavy,
+        borderRadius: AppRadius.largeRadius,
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.large),
       child: const Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -515,7 +508,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
             color: Colors.white,
             size: 32,
           ),
-          SizedBox(height: 10),
+          SizedBox(height: AppSpacing.semiMedium),
           Text(
             'Tap a card to look it up',
             textAlign: TextAlign.center,
@@ -525,7 +518,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 4),
+          SizedBox(height: AppSpacing.xs),
           Text(
             'Shows status, holder and full history',
             textAlign: TextAlign.center,
@@ -549,14 +542,14 @@ class _CardStockScreenState extends State<CardStockScreen> {
       height: 52,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.regularRadius,
         border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: InkWell(
         onTap: () {},
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.regularRadius,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.regular),
           child: Row(
             children: [
               Icon(
@@ -564,7 +557,7 @@ class _CardStockScreenState extends State<CardStockScreen> {
                 color: iconColor,
                 size: 20,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.semiMedium),
               Expanded(
                 child: Text(
                   label,

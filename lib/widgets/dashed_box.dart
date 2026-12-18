@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 
 class DashedBox extends StatelessWidget {
   final Widget child;
@@ -11,7 +12,7 @@ class DashedBox extends StatelessWidget {
   const DashedBox({
     super.key,
     required this.child,
-    this.borderRadius = 12,
+    this.borderRadius = AppRadius.regular,
     this.color = AppColors.border,
     this.strokeWidth = 1.5,
   });

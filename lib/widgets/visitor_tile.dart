@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/visitor.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class VisitorTile extends StatelessWidget {
   final Visitor visitor;
@@ -10,23 +13,22 @@ class VisitorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.medium,
+        horizontal: AppSpacing.regular,
+      ),
       child: Row(
         children: [
           // Initials Avatar
           CircleAvatar(
-            radius: 20,
+            radius: AppSpacing.large,
             backgroundColor: AppColors.primaryLight,
             child: Text(
               visitor.initials,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
+              style: AppTextStyles.link,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.mediumLarge),
 
           // Visitor Details (Name & Subtitle)
           Expanded(
@@ -35,25 +37,18 @@ class VisitorTile extends StatelessWidget {
               children: [
                 Text(
                   visitor.name,
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.cardTitle,
                 ),
                 const SizedBox(height: 3),
                 Text(
                   '${visitor.company} · ${visitor.hostName} · ${visitor.floor}',
-                  style: const TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 12,
-                  ),
+                  style: AppTextStyles.caption,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.medium),
 
           // Neat Right Side Layout (Badge + Check-in Info)
           Column(
@@ -62,12 +57,15 @@ class VisitorTile extends StatelessWidget {
             children: [
               // Duration Pill Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.semiMedium,
+                  vertical: AppSpacing.xs,
+                ),
                 decoration: BoxDecoration(
                   color: visitor.isOverstay
                       ? AppColors.warningLight
                       : AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.regularRadius,
                 ),
                 child: Text(
                   visitor.duration,
@@ -80,15 +78,12 @@ class VisitorTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
 
               // Check-in Time & Badge Number
               Text(
                 'In ${visitor.checkInTime} · ${visitor.badgeNumber}',
-                style: const TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 11,
-                ),
+                style: AppTextStyles.smallCaption,
               ),
             ],
           ),

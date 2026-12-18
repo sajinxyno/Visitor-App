@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/step_indicator.dart';
 
@@ -32,7 +35,7 @@ class PunchInSuccessScreen extends StatelessWidget {
           // Main Layout Body
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -42,22 +45,22 @@ class PunchInSuccessScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Header: Checkmark Icon & Confirmation Title (Neatly formatted, no overlap)
                           _buildHeaderTitleRow(),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: AppSpacing.extraLarge),
 
                           // 3 Summary Cards Row (Visiting, Directions, Card Access)
                           _buildSummaryCardsRow(),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: AppSpacing.extraLarge),
 
                           // Activity Logs Checklist
                           Expanded(
@@ -66,7 +69,7 @@ class PunchInSuccessScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Action Bar
                           _buildBottomActionBar(context),
@@ -75,7 +78,7 @@ class PunchInSuccessScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Side: Card Issued & Visitor Badge
                   Expanded(
@@ -84,7 +87,7 @@ class PunchInSuccessScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           _buildCardIssuedCard(),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
                           _buildVisitorBadgeCard(),
                         ],
                       ),
@@ -117,27 +120,19 @@ class PunchInSuccessScreen extends StatelessWidget {
             size: 32,
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.punchInSuccessTitle,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.screenTitle,
               ),
-              SizedBox(height: 4),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 DummyData.punchInSuccessSubtitle,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.inputText,
               ),
             ],
           ),
@@ -157,7 +152,7 @@ class PunchInSuccessScreen extends StatelessWidget {
             subtitle: DummyData.visitingSubtitle,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
         Expanded(
           child: _buildInfoBox(
             label: 'Directions',
@@ -165,7 +160,7 @@ class PunchInSuccessScreen extends StatelessWidget {
             subtitle: DummyData.directionsSubtitle,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
         Expanded(
           child: _buildInfoBox(
             label: 'Card access',
@@ -183,40 +178,29 @@ class PunchInSuccessScreen extends StatelessWidget {
     required String subtitle,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.mediumLarge),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        color: AppColors.surfaceSubtle,
+        borderRadius: AppRadius.regularRadius,
+        border: Border.all(color: AppColors.neutralLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.smallCaption,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.cardTitle,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 12,
-            ),
+            style: AppTextStyles.caption,
             overflow: TextOverflow.ellipsis,
           ),
         ],
@@ -232,7 +216,7 @@ class PunchInSuccessScreen extends StatelessWidget {
       children: List.generate(logs.length, (index) {
         return Padding(
           padding: EdgeInsets.only(
-            bottom: index < logs.length - 1 ? 14 : 0,
+            bottom: index < logs.length - 1 ? AppSpacing.mediumLarge : 0,
           ),
           child: Row(
             children: [
@@ -250,24 +234,17 @@ class PunchInSuccessScreen extends StatelessWidget {
                   size: 14,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.medium),
               Expanded(
                 child: Text(
                   logs[index],
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.body,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.medium),
               const Text(
                 DummyData.punchInSuccessTime,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 12,
-                ),
+                style: AppTextStyles.caption,
               ),
             ],
           ),
@@ -282,11 +259,7 @@ class PunchInSuccessScreen extends StatelessWidget {
       children: [
         const Text(
           DummyData.backToHomeCountdownText,
-          style: TextStyle(
-            color: AppColors.textGrey,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.subtitle,
         ),
 
         const Spacer(),
@@ -301,22 +274,21 @@ class PunchInSuccessScreen extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.extraLarge,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
           child: const Text(
             DummyData.doneButtonText,
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
 
         // Punch in next visitor Button
         ElevatedButton(
@@ -324,18 +296,17 @@ class PunchInSuccessScreen extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
           ),
           child: const Text(
             DummyData.punchInNextVisitorButtonText,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.primaryButton,
           ),
         ),
       ],
@@ -345,10 +316,10 @@ class PunchInSuccessScreen extends StatelessWidget {
   /// Right Card 1: Card Issued
   Widget _buildCardIssuedCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.large),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -362,15 +333,15 @@ class PunchInSuccessScreen extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.mediumLarge),
 
           // Physical / Digital Access Card Box
           Container(
             height: 170,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.large),
             decoration: BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.semiLargeRadius,
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +386,7 @@ class PunchInSuccessScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.mediumLarge),
 
           const Text(
             DummyData.cardIssuedInstructions,
@@ -434,10 +405,10 @@ class PunchInSuccessScreen extends StatelessWidget {
   /// Right Card 2: Visitor Badge
   Widget _buildVisitorBadgeCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.large),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -451,16 +422,12 @@ class PunchInSuccessScreen extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           const Text(
             DummyData.visitorBadgeSubtitle,
-            style: TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.caption,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.regular),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
@@ -468,18 +435,14 @@ class PunchInSuccessScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 backgroundColor: Colors.white,
                 side: const BorderSide(color: AppColors.border, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.mediumRadius,
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
               ),
               child: const Text(
                 DummyData.printAgainButtonText,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.secondaryButton,
               ),
             ),
           ),

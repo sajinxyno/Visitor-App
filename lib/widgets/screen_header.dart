@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 class ScreenHeader extends StatelessWidget {
   final String title;
@@ -21,7 +24,10 @@ class ScreenHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.regular,
+        vertical: AppSpacing.medium,
+      ),
       child: Row(
         children: [
           // Back Button Box
@@ -30,7 +36,7 @@ class ScreenHeader extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.smallRadius,
               border: Border.all(color: AppColors.border),
             ),
             child: IconButton(
@@ -49,16 +55,12 @@ class ScreenHeader extends StatelessWidget {
               tooltip: 'Back',
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.mediumLarge),
 
           // Title
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.headerTitle,
           ),
 
           const Spacer(),
@@ -74,13 +76,9 @@ class ScreenHeader extends StatelessWidget {
               if (subtitle.isNotEmpty) ...[
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.subtitle,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.small),
                 Container(
                   width: 3,
                   height: 3,
@@ -89,7 +87,7 @@ class ScreenHeader extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.small),
               ],
               Text(
                 time,

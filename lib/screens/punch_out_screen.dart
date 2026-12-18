@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class PunchOutScreen extends StatefulWidget {
@@ -48,7 +51,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           // Main Content Layout Area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -60,12 +63,12 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                         // Tap Access Card Reader Panel
                        Expanded(child: _buildCardReaderPanel()),
 
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpacing.mediumLarge),
 
                         // Scan QID & Scan Badge Buttons
                         _buildQuickScanButtons(),
 
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpacing.mediumLarge),
 
                         // Search Input Box
                         _buildSearchInputBox(),
@@ -73,17 +76,17 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Column: Detected Visitor Details & Punch Out Options
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -95,22 +98,22 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                                   // Detected Visitor Profile Header
                                   _buildDetectedVisitorHeader(),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
 
                                   // Summary Columns (Met with, Punch in, Punch out)
                                   _buildVisitSummaryRow(),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
 
                                   // Total Time on Premises & Overstay Banner
                                   _buildTimeOnPremisesRow(),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
 
                                   // Access Card Return Options
                                   _buildCardReturnSection(),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
 
                                   // Visitor Rating (Optional)
                                   _buildVisitorRatingRow(),
@@ -119,9 +122,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
                           const Divider(color: AppColors.border, height: 1),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Action Buttons (Cancel & Confirm Punch Out)
                           _buildBottomActionButtons(context),
@@ -146,12 +149,11 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   Widget _buildCardReaderPanel() {
     return Container(
       width: double.infinity,
-
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.darkNavy,
+        borderRadius: AppRadius.largeRadius,
       ),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.extraLarge),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -182,7 +184,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.extraLarge),
 
           // Instructions
           const Text(
@@ -194,7 +196,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.small),
           const Text(
             DummyData.tapAccessCardSubtitle,
             textAlign: TextAlign.center,
@@ -225,23 +227,19 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
             label: const Text(
               'Scan QID',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.secondaryButton,
             ),
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
               side: const BorderSide(color: AppColors.border, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.mediumRadius,
               ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () {},
@@ -252,19 +250,15 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
             label: const Text(
               'Scan badge QR',
-              style: TextStyle(
-                color: AppColors.textDark,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.secondaryButton,
             ),
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
               side: const BorderSide(color: AppColors.border, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.mediumRadius,
               ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
             ),
           ),
         ),
@@ -278,16 +272,12 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
       height: 46,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.mediumRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(
-          color: AppColors.textDark,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-        ),
+        style: AppTextStyles.body,
         decoration: const InputDecoration(
           hintText: 'Or search name, mobile, card no.',
           hintStyle: TextStyle(
@@ -299,7 +289,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             color: AppColors.textGrey,
             size: 20,
           ),
-          contentPadding: EdgeInsets.symmetric(vertical: 12),
+          contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.medium),
           border: InputBorder.none,
           isDense: true,
         ),
@@ -316,7 +306,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     return Row(
       children: [
         CircleAvatar(
-          radius: 24,
+          radius: AppSpacing.extraLarge,
           backgroundColor: AppColors.primaryLight,
           child: const Text(
             'AK',
@@ -327,39 +317,34 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpacing.mediumLarge),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.sampleFullNameEn,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.screenTitle,
               ),
               SizedBox(height: 3),
               Text(
                 'Qatar Logistics · QID 284••••312 · Business meeting',
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.subtitle,
               ),
             ],
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
 
         // Detected Card Tag Pill
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.mediumLarge,
+            vertical: AppSpacing.xxs,
+          ),
           decoration: BoxDecoration(
             color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.extraLargeRadius,
           ),
           child: const Text(
             DummyData.detectedCardPillText,
@@ -377,11 +362,11 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   /// 3 Summary Boxes (Met with, Punch in, Punch out)
   Widget _buildVisitSummaryRow() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        color: AppColors.surfaceSubtle,
+        borderRadius: AppRadius.regularRadius,
+        border: Border.all(color: AppColors.neutralLight),
       ),
       child: Row(
         children: [
@@ -395,7 +380,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           Container(height: 36, width: 1, color: AppColors.border),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: AppSpacing.regular),
               child: _buildSummaryColumn(
                 label: 'Punch in',
                 title: DummyData.samplePunchedInTime,
@@ -406,7 +391,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           Container(height: 36, width: 1, color: AppColors.border),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: AppSpacing.regular),
               child: _buildSummaryColumn(
                 label: 'Punch out',
                 title: DummyData.punchOutHeaderTime,
@@ -429,29 +414,18 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textGrey,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.smallCaption,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.cardTitle,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: const TextStyle(
-            color: AppColors.textGrey,
-            fontSize: 12,
-          ),
+          style: AppTextStyles.caption,
           overflow: TextOverflow.ellipsis,
         ),
       ],
@@ -468,13 +442,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           children: [
             Text(
               DummyData.totalTimeOnPremisesLabel,
-              style: TextStyle(
-                color: AppColors.textGrey,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTextStyles.subtitle,
             ),
-            SizedBox(height: 4),
+            SizedBox(height: AppSpacing.xs),
             Text(
               DummyData.sampleTotalTimeOnPremises,
               style: TextStyle(
@@ -489,10 +459,13 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
         // Overstaying Tag Pill (Neat 1-line format)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.mediumLarge,
+            vertical: 7,
+          ),
           decoration: BoxDecoration(
             color: AppColors.warningLight,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.semiLargeRadius,
           ),
           child: const Text(
             DummyData.overstayNoticeText,
@@ -520,7 +493,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.semiMedium),
         Row(
           children: [
             // Card Returned Button (Selected)
@@ -532,12 +505,12 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
                   decoration: BoxDecoration(
                     color: _isCardReturned
                         ? AppColors.primaryLight
                         : Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.mediumRadius,
                     border: Border.all(
                       color: _isCardReturned
                           ? AppColors.primary
@@ -555,7 +528,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                             : AppColors.textDark,
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.small),
                       Text(
                         DummyData.cardReturnedButtonText,
                         style: TextStyle(
@@ -571,7 +544,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.medium),
 
             // Not Returned / Lost Button
             Expanded(
@@ -582,12 +555,12 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
                   decoration: BoxDecoration(
                     color: !_isCardReturned
                         ? AppColors.dangerLight
                         : Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.mediumRadius,
                     border: Border.all(
                       color: !_isCardReturned
                           ? AppColors.danger
@@ -605,7 +578,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                             : AppColors.textDark,
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.small),
                       Text(
                         DummyData.cardNotReturnedButtonText,
                         style: TextStyle(
@@ -633,13 +606,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
       children: [
         const Text(
           DummyData.visitorRatingLabel,
-          style: TextStyle(
-            color: AppColors.textDark,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body,
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpacing.regular),
 
         // 5 Interactive Star Rating Boxes
         Row(
@@ -656,16 +625,16 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               child: Container(
                 width: 36,
                 height: 36,
-                margin: const EdgeInsets.only(right: 8),
+                margin: const EdgeInsets.only(right: AppSpacing.small),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadius.smallRadius,
                   border: Border.all(color: AppColors.border),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
                   isFilled ? Icons.star : Icons.star_border,
-                  color: isFilled ? const Color(0xFFD97706) : AppColors.border,
+                  color: isFilled ? AppColors.warningAmber : AppColors.border,
                   size: 20,
                 ),
               ),
@@ -690,22 +659,21 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
             side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.extraLarge,
+              vertical: AppSpacing.mediumLarge,
+            ),
           ),
           child: const Text(
             'Cancel',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.secondaryButton,
           ),
         ),
 
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
 
         // Confirm Punch Out
         ElevatedButton.icon(
@@ -717,18 +685,17 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           ),
           label: const Text(
             DummyData.confirmPunchOutButtonText,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.primaryButton,
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.navy,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
             ),
           ),
         ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class HostApprovalScreen extends StatefulWidget {
@@ -32,7 +35,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
           // Main Layout Area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -42,10 +45,10 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(22),
+                      padding: AppSpacing.paddingCard,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -57,31 +60,31 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AppSpacing.mediumLarge),
 
                           // Profile Box
                           _buildVisitorProfileRow(),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: AppSpacing.extraLarge),
 
                           // Visit Details Key-Value List (Laid out neatly without overlap)
                           _buildVisitDetailRow('Visiting', DummyData.sampleOffice),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.medium),
                           _buildVisitDetailRow('Host', DummyData.sampleHost),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.medium),
                           _buildVisitDetailRow('Purpose', DummyData.samplePurpose),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.medium),
                           _buildVisitDetailRow('Duration', '1 hour'),
 
                           const Spacer(),
 
                           // Notice Banner
                           Container(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(AppSpacing.mediumLarge),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFF1F5F9)),
+                              color: AppColors.surfaceSubtle,
+                              borderRadius: AppRadius.regularRadius,
+                              border: Border.all(color: AppColors.neutralLight),
                             ),
                             child: const Text(
                               DummyData.seatNoticeText,
@@ -98,24 +101,24 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                     ),
                   ),
 
-                  const SizedBox(width: 20),
+                  const SizedBox(width: AppSpacing.large),
 
                   // Right Card: Waiting status & Host actions
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Waiting Header Banner
                           _buildWaitingHeader(),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: AppSpacing.large),
 
                           // Main Status & Actions Scrollable Area
                           Expanded(
@@ -126,7 +129,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                                   // Notification Channels Status Card
                                   _buildNotificationStatusCard(),
 
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: AppSpacing.large),
 
                                   // Call Office & Record Response Box
                                   _buildCallOfficeCard(),
@@ -135,7 +138,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.regular),
 
                           // Bottom Action: Cancel Visit Button
                           Row(
@@ -153,21 +156,17 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                                     color: AppColors.border,
                                     width: 1.5,
                                   ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: AppRadius.mediumRadius,
                                   ),
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 14,
+                                    horizontal: AppSpacing.extraLarge,
+                                    vertical: AppSpacing.mediumLarge,
                                   ),
                                 ),
                                 child: const Text(
                                   DummyData.cancelVisitButtonText,
-                                  style: TextStyle(
-                                    color: AppColors.textDark,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: AppTextStyles.secondaryButton,
                                 ),
                               ),
                             ],
@@ -194,49 +193,33 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
           width: 85,
           height: 95,
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(12),
+            color: AppColors.neutralLight,
+            borderRadius: AppRadius.regularRadius,
           ),
           alignment: Alignment.center,
           child: const Text(
             'Live photo',
-            style: TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.smallCaption,
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpacing.mediumLarge),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.sampleFullNameEn,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.headerTitle,
               ),
-              SizedBox(height: 4),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 DummyData.sampleCompany,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.subtitle,
               ),
-              SizedBox(height: 4),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 DummyData.sampleMobile,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.subtitle,
               ),
             ],
           ),
@@ -254,11 +237,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
           width: 80,
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.subtitle,
           ),
         ),
         Expanded(
@@ -284,36 +263,28 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
           width: 44,
           height: 44,
           decoration: const BoxDecoration(
-            color: Color(0xFFFEF3C7),
+            color: AppColors.warningAmberLight,
             shape: BoxShape.circle,
           ),
           child: const Icon(
             Icons.access_time_filled,
-            color: Color(0xFFD97706),
+            color: AppColors.warningAmber,
             size: 24,
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpacing.mediumLarge),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 DummyData.waitingForHostTitle,
-                style: TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.screenTitle,
               ),
               SizedBox(height: 3),
               Text(
                 DummyData.waitingForHostSubtitle,
-                style: TextStyle(
-                  color: AppColors.textGrey,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.subtitle,
               ),
             ],
           ),
@@ -328,7 +299,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.semiLargeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: const Column(
@@ -339,14 +310,14 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
             text: DummyData.pushNotificationStatus,
             isBold: true,
           ),
-          SizedBox(height: 14),
+          SizedBox(height: AppSpacing.mediumLarge),
           _NotificationChannelRow(
             icon: Icons.check,
             iconColor: AppColors.primary,
             text: DummyData.smsNotificationStatus,
             isBold: true,
           ),
-          SizedBox(height: 14),
+          SizedBox(height: AppSpacing.mediumLarge),
           _NotificationChannelRow(
             icon: Icons.circle_outlined,
             iconColor: AppColors.textGrey,
@@ -361,40 +332,36 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
   /// Right Card: Call Office & Record Response Box
   Widget _buildCallOfficeCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.large),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceSubtle,
+        borderRadius: AppRadius.semiLargeRadius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             DummyData.callOfficeHeader,
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.cardTitle,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.medium),
 
           // Call Buttons Row
           Wrap(
-            spacing: 12,
-            runSpacing: 10,
+            spacing: AppSpacing.medium,
+            runSpacing: AppSpacing.semiMedium,
             children: [
               OutlinedButton(
                 onPressed: () {},
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: const BorderSide(color: AppColors.border, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumRadius,
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
-                    vertical: 12,
+                    vertical: AppSpacing.medium,
                   ),
                 ),
                 child: const Text(
@@ -411,12 +378,12 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: const BorderSide(color: AppColors.border, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumRadius,
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
-                    vertical: 12,
+                    vertical: AppSpacing.medium,
                   ),
                 ),
                 child: const Text(
@@ -431,18 +398,14 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.regular),
 
           const Text(
             DummyData.recordHostResponseInstruction,
-            style: TextStyle(
-              color: AppColors.textGrey,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTextStyles.caption,
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.semiMedium),
 
           // Decision Buttons Row
           Row(
@@ -453,37 +416,33 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                   backgroundColor: AppColors.primary,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+                    horizontal: AppSpacing.extraLarge,
+                    vertical: AppSpacing.medium,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumRadius,
                   ),
                 ),
                 child: const Text(
                   DummyData.hostSaidYesButtonText,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.primaryButton,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.medium),
               OutlinedButton(
                 onPressed: () {},
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: const BorderSide(
-                    color: Color(0xFFFCA5A5),
+                    color: AppColors.dangerBorder,
                     width: 1.5,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mediumRadius,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+                    horizontal: AppSpacing.extraLarge,
+                    vertical: AppSpacing.medium,
                   ),
                 ),
                 child: const Text(
@@ -525,7 +484,7 @@ class _NotificationChannelRow extends StatelessWidget {
           color: iconColor,
           size: 18,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.medium),
         Expanded(
           child: Text(
             text,

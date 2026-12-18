@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_radius.dart';
 
 class PunchCard extends StatelessWidget {
   final String title;
@@ -21,13 +23,13 @@ class PunchCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.largeRadius,
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(AppSpacing.section),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -36,7 +38,7 @@ class PunchCard extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.regularRadius,
                 ),
                 child: Icon(
                   icon,
@@ -53,7 +55,7 @@ class PunchCard extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.small),
               Text(
                 subtitle,
                 style: TextStyle(

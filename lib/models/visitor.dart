@@ -22,4 +22,20 @@ class Visitor {
     required this.badgeNumber,
     this.isOverstay = false,
   });
+
+  // Convert API JSON into a Visitor object
+  factory Visitor.fromJson(Map<String, dynamic> json) {
+    return Visitor(
+      id: (json['id'] ?? '').toString(),
+      name: json['name']?.toString() ?? '',
+      initials: json['initials']?.toString() ?? '',
+      company: json['company']?.toString() ?? '',
+      hostName: json['hostName']?.toString() ?? '',
+      floor: json['floor']?.toString() ?? '',
+      duration: json['duration']?.toString() ?? '',
+      checkInTime: json['checkInTime']?.toString() ?? '',
+      badgeNumber: json['badgeNumber']?.toString() ?? '',
+      isOverstay: json['isOverstay'] == true,
+    );
+  }
 }
