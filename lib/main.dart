@@ -4,6 +4,14 @@ import 'package:visitor_app/screens/login_screen.dart';
 
 import 'theme/app_colors.dart';
 
+
+
+final GlobalKey<NavigatorState> navigatorKey =
+GlobalKey<NavigatorState>();
+
+
+
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([
@@ -20,6 +28,9 @@ class VisitorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+
+      navigatorKey: navigatorKey,
+
       title: 'Visitor App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
