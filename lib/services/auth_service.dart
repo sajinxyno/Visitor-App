@@ -2,6 +2,7 @@
 import 'api_service.dart';
 import 'api_endpoints.dart';
 import 'token_storage.dart';
+import 'api_service.dart';
 
 class AuthService {
   final ApiService apiService;
@@ -56,6 +57,7 @@ class AuthService {
     // Save token securely
     if (token != null && token.toString().isNotEmpty) {
       await _tokenStorage.saveToken(token.toString());
+      ApiService.resetRedirectFlag();
     } else {
       throw Exception('Authentication token not found');
     }

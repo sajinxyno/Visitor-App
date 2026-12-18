@@ -9,6 +9,10 @@ import 'package:visitor_app/screens/login_screen.dart';
 class ApiService {
   final String baseUrl;
   final TokenStorage _tokenStorage = TokenStorage();
+  static bool _isRedirecting = false;
+  static void resetRedirectFlag() {
+    _isRedirecting = false;
+  }
 
   ApiService({required this.baseUrl});
 
@@ -155,13 +159,16 @@ class ApiService {
     if (response.statusCode == 401) {
       await _tokenStorage.clearToken();
 
-      navigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const LoginScreen(),
-        ),
-            (route) => false,
-      );
+if (!_isRedirecting) {
+  _isRedirecting = true;
 
+  navigatorKey.currentState?.pushAndRemoveUntil(
+    MaterialPageRoute(
+      builder: (context) => const LoginScreen(),
+    ),
+        (route) => false,
+  );
+}
 
       throw Exception(
         'Session expired. Please login again.',
