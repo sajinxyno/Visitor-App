@@ -8,6 +8,8 @@ import '../widgets/punch_card.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/stat_panel.dart';
 import '../widgets/visitor_tile.dart';
+import '../services/home_service.dart';
+import '../models/home_response.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +21,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedTabIndex = 0; // 0: Inside, 1: Expected
   final _searchController = TextEditingController();
+  final HomeService _homeService = HomeService();
+
+  HomeResponse? _homeData;
+
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchHomeData();
+  }
+
+
 
   @override
   void dispose() {
@@ -26,9 +40,26 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  Future<void> _fetchHomeData() async {
+    try {
+      final response = await _homeService.getHomeData();
+
+      if (!mounted) return;
+
+      setState(() {
+        _homeData = response;
+      });
+    } catch (e) {
+      debugPrint('HOME API ERROR: $e');
+    }
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
-    final stats = DummyData.dashboardStats;
+    final stats = _homeData?.counts ?? DummyData.dashboardStats;
+    final visitors = _homeData?.expectedVisitors ?? DummyData.visitors;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -209,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           // Scrollable Visitor List
                           Expanded(
                             child: ListView.separated(
-                              itemCount: DummyData.visitors.length,
+                              itemCount: visitors.length,
                               separatorBuilder: (context, index) => const Divider(
                                 color: AppColors.border,
                                 height: 1,
@@ -218,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               itemBuilder: (context, index) {
                                 return VisitorTile(
-                                  visitor: DummyData.visitors[index],
+                                  visitor: visitors[index],
                                 );
                               },
                             ),

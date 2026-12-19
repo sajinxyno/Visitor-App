@@ -8,4 +8,6 @@ class ApiEndpoints {
 
   static const String verifyOtp =
       '/api/v1/reception/auth/verify-otp';
+
+  static const String receptionHome = '/api/v1/reception';
 }
