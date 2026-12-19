@@ -50,7 +50,7 @@ class AuthService {
     );
 
     // Get token from API response
-    final token = response['token'];
+    final token = response['data']['token'];
 
 
 
