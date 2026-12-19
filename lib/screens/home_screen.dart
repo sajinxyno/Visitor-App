@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
+import '../models/previous_visitor.dart';
+import '../models/visitor.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/app_header.dart';
+import '../widgets/previous_visitor_tile.dart';
 import '../widgets/punch_card.dart';
 import '../widgets/quick_action_button.dart';
 import '../widgets/stat_panel.dart';
 import '../widgets/visitor_tile.dart';
 import '../services/home_service.dart';
 import '../models/home_response.dart';
+import 'visitor_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,20 +24,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedTabIndex = 0; // 0: Inside, 1: Expected
+  int _selectedTabIndex = 0; // 0: Inside, 1: Expected, 2: Previous Visitors
   final _searchController = TextEditingController();
   final HomeService _homeService = HomeService();
 
   HomeResponse? _homeData;
-
+  List<PreviousVisitor> _previousVisitors = [];
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _fetchHomeData();
+    _fetchPreviousVisitors();
   }
-
-
 
   @override
   void dispose() {
@@ -43,9 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _fetchHomeData() async {
     try {
       final response = await _homeService.getHomeData();
-
       if (!mounted) return;
-
       setState(() {
         _homeData = response;
       });
@@ -54,12 +57,57 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _fetchPreviousVisitors() async {
+    try {
+      final data = await _homeService.getPreviousVisitors();
+      if (!mounted) return;
+      setState(() {
+        _previousVisitors = data.isNotEmpty ? data : DummyData.previousVisitors;
+      });
+    } catch (e) {
+      debugPrint('PREVIOUS VISITORS API ERROR: $e');
+      if (!mounted) return;
+      setState(() {
+        _previousVisitors = DummyData.previousVisitors;
+      });
+    }
+  }
+
+  List<Visitor> get _filteredCurrentVisitors {
+    final list = _homeData?.expectedVisitors ?? DummyData.visitors;
+    if (_searchQuery.trim().isEmpty) return list;
+    final query = _searchQuery.trim().toLowerCase();
+    return list.where((v) {
+      return v.name.toLowerCase().contains(query) ||
+          v.company.toLowerCase().contains(query) ||
+          v.badgeNumber.toLowerCase().contains(query);
+    }).toList();
+  }
+
+  List<PreviousVisitor> get _filteredPreviousVisitors {
+    final list = _previousVisitors.isNotEmpty ? _previousVisitors : DummyData.previousVisitors;
+    if (_searchQuery.trim().isEmpty) return list;
+    final query = _searchQuery.trim().toLowerCase();
+    return list.where((v) {
+      final nameMatches = v.fullName.toLowerCase().contains(query);
+      final companyMatches = v.hasCompany && v.company!.toLowerCase().contains(query);
+      return nameMatches || companyMatches;
+    }).toList();
+  }
+
+  void _onPreviousVisitorTap(PreviousVisitor visitor) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VisitorHistoryScreen(visitor: visitor),
+      ),
+    );
+  }
 
 
   @override
   Widget build(BuildContext context) {
     final stats = _homeData?.counts ?? DummyData.dashboardStats;
-    final visitors = _homeData?.expectedVisitors ?? DummyData.visitors;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -164,10 +212,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           // Tabs & Search Bar Row
                           Row(
                             children: [
-                              // Segmented Tab Selector
+                              // Segmented Tab Selector (3 Tabs)
                               Container(
                                 padding: const EdgeInsets.all(AppSpacing.xs),
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   color: AppColors.background,
                                   borderRadius: AppRadius.smallRadius,
                                 ),
@@ -180,6 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     _buildTabButton(
                                       index: 1,
                                       label: 'Expected (${stats.expected})',
+                                    ),
+                                    _buildTabButton(
+                                      index: 2,
+                                      label: 'Previous Visitors',
                                     ),
                                   ],
                                 ),
@@ -194,36 +246,54 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: AppColors.textDark,
                                     fontSize: 13,
                                   ),
-                                  decoration: const InputDecoration(
-                                    hintText: 'Name, mobile or card no.',
-                                    hintStyle: TextStyle(
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _searchQuery = val;
+                                    });
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: _selectedTabIndex == 2
+                                        ? 'Name or company...'
+                                        : 'Name, mobile or card no.',
+                                    hintStyle: const TextStyle(
                                       color: AppColors.textGrey,
                                       fontSize: 13,
                                     ),
-                                    prefixIcon: Icon(
+                                    prefixIcon: const Icon(
                                       Icons.search,
                                       color: AppColors.textGrey,
                                       size: 18,
                                     ),
+                                    suffixIcon: _searchQuery.isNotEmpty
+                                        ? IconButton(
+                                            icon: const Icon(Icons.clear, size: 16),
+                                            onPressed: () {
+                                              _searchController.clear();
+                                              setState(() {
+                                                _searchQuery = '';
+                                              });
+                                            },
+                                          )
+                                        : null,
                                     filled: true,
                                     fillColor: AppColors.surface,
-                                    contentPadding: EdgeInsets.symmetric(
+                                    contentPadding: const EdgeInsets.symmetric(
                                       horizontal: AppSpacing.mediumLarge,
                                       vertical: AppSpacing.semiMedium,
                                     ),
-                                    border: OutlineInputBorder(
+                                    border: const OutlineInputBorder(
                                       borderRadius: AppRadius.smallRadius,
                                       borderSide: BorderSide(
                                         color: AppColors.border,
                                       ),
                                     ),
-                                    enabledBorder: OutlineInputBorder(
+                                    enabledBorder: const OutlineInputBorder(
                                       borderRadius: AppRadius.smallRadius,
                                       borderSide: BorderSide(
                                         color: AppColors.border,
                                       ),
                                     ),
-                                    focusedBorder: OutlineInputBorder(
+                                    focusedBorder: const OutlineInputBorder(
                                       borderRadius: AppRadius.smallRadius,
                                       borderSide: BorderSide(
                                         color: AppColors.primary,
@@ -237,22 +307,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: AppSpacing.medium),
 
-                          // Scrollable Visitor List
+                          // Scrollable Visitor List based on selected tab
                           Expanded(
-                            child: ListView.separated(
-                              itemCount: visitors.length,
-                              separatorBuilder: (context, index) => const Divider(
-                                color: AppColors.border,
-                                height: 1,
-                                indent: AppSpacing.regular,
-                                endIndent: AppSpacing.regular,
-                              ),
-                              itemBuilder: (context, index) {
-                                return VisitorTile(
-                                  visitor: visitors[index],
-                                );
-                              },
-                            ),
+                            child: _selectedTabIndex == 2
+                                ? _buildPreviousVisitorsList()
+                                : _buildCurrentVisitorsList(),
                           ),
                         ],
                       ),
@@ -267,6 +326,73 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildCurrentVisitorsList() {
+    final visitors = _filteredCurrentVisitors;
+    if (visitors.isEmpty) {
+      return const Center(
+        child: Text(
+          'No visitors found',
+          style: AppTextStyles.caption,
+        ),
+      );
+    }
+    return ListView.separated(
+      itemCount: visitors.length,
+      separatorBuilder: (context, index) => const Divider(
+        color: AppColors.border,
+        height: 1,
+        indent: AppSpacing.regular,
+        endIndent: AppSpacing.regular,
+      ),
+      itemBuilder: (context, index) {
+        return VisitorTile(
+          visitor: visitors[index],
+        );
+      },
+    );
+  }
+
+  Widget _buildPreviousVisitorsList() {
+    final visitors = _filteredPreviousVisitors;
+    if (visitors.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.search_off_outlined,
+              size: 36,
+              color: AppColors.textGrey,
+            ),
+            const SizedBox(height: AppSpacing.small),
+            Text(
+              _searchQuery.isNotEmpty
+                  ? 'No previous visitors matching "$_searchQuery"'
+                  : 'No previous visitors found',
+              style: AppTextStyles.caption,
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView.separated(
+      itemCount: visitors.length,
+      separatorBuilder: (context, index) => const Divider(
+        color: AppColors.border,
+        height: 1,
+        indent: AppSpacing.regular,
+        endIndent: AppSpacing.regular,
+      ),
+      itemBuilder: (context, index) {
+        final visitor = visitors[index];
+        return PreviousVisitorTile(
+          visitor: visitor,
+          onTap: _onPreviousVisitorTap,
+        );
+      },
+    );
+  }
+
   Widget _buildTabButton({required int index, required String label}) {
     final isSelected = _selectedTabIndex == index;
     return GestureDetector(
@@ -277,7 +403,7 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.regular,
+          horizontal: AppSpacing.mediumLarge,
           vertical: AppSpacing.small,
         ),
         decoration: BoxDecoration(
@@ -297,11 +423,12 @@ class _HomeScreenState extends State<HomeScreen> {
           label,
           style: TextStyle(
             color: isSelected ? AppColors.textDark : AppColors.textGrey,
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            fontSize: 12.5,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),
       ),
     );
   }
 }
+
