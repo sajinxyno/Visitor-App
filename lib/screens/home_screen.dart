@@ -14,6 +14,11 @@ import '../widgets/stat_panel.dart';
 import '../widgets/visitor_tile.dart';
 import '../services/home_service.dart';
 import '../models/home_response.dart';
+import 'card_stock_screen.dart';
+import 'group_checkin_screen.dart';
+import 'punch_out_screen.dart';
+import 'scan_invite_screen.dart';
+import 'visit_details_screen.dart';
 import 'visitor_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -137,7 +142,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 'Scan Qatar ID or passport to register a visitor',
                             icon: Icons.login,
                             backgroundColor: AppColors.primary,
-                            onTap: () {},
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const VisitDetailsScreen(),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(height: AppSpacing.regular),
@@ -150,7 +162,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 'Tap the access card, scan the ID or the badge QR',
                             icon: Icons.logout,
                             backgroundColor: AppColors.navy,
-                            onTap: () {},
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const PunchOutScreen(),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(height: AppSpacing.regular),
@@ -162,7 +181,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: QuickActionButton(
                                 icon: Icons.qr_code_scanner_outlined,
                                 label: 'Scan invite QR',
-                                onTap: () {},
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const ScanInviteScreen(),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: AppSpacing.medium),
@@ -170,7 +196,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: QuickActionButton(
                                 icon: Icons.person_add_outlined,
                                 label: 'Group check-in',
-                                onTap: () {},
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const GroupCheckinScreen(),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: AppSpacing.medium),
@@ -178,7 +211,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: QuickActionButton(
                                 icon: Icons.credit_card_outlined,
                                 label: 'Card stock',
-                                onTap: () {},
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const CardStockScreen(),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ],

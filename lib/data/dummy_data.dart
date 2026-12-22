@@ -75,7 +75,6 @@ class DummyData {
   ];
 
   static const List<String> punchInSteps = [
-    'Scan ID',
     'Visit details',
     'Card & confirm',
   ];

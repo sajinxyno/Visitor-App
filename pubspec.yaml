@@ -36,7 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.7.0
   flutter_secure_storage: ^11.2.0
-
+  camera: ^0.12.2
+  tesseract_ocr: ^0.6.0
+  image_picker: ^1.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -62,6 +64,10 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/images/
+    - assets/icons/
+    - assets/tessdata_config.json
+    - assets/tessdata/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
