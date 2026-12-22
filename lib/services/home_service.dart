@@ -17,6 +17,17 @@ class HomeService {
     return HomeResponse.fromJson(response);
   }
 
+  Future<dynamic> walkInPunchIn({
+    required Map<String, dynamic> body,
+  }) async {
+    final response = await _apiService.post(
+      ApiEndpoints.walkInPunchIn,
+      body: body,
+    );
+
+    return response;
+  }
+
   // Get previous visitors
   Future<List<PreviousVisitor>> getPreviousVisitors({
     int page = 1,

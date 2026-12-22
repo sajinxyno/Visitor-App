@@ -9,11 +9,13 @@ import '../widgets/screen_header.dart';
 import '../widgets/step_indicator.dart';
 import 'punch_in_success_screen.dart';
 import 'package:visitor_app/screens/id_camera_screen.dart';
-import 'package:camera/camera.dart';
+
 import 'dart:io';
 import '../services/id_ocr_service.dart';
 import '../services/id_text_parser.dart';
 import 'package:image_picker/image_picker.dart';
+import '../models/host.dart';
+import '../services/home_service.dart';
 
 
 
@@ -31,8 +33,137 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   int _selectedDurationIndex = 1; // "1 hour" selected by default
   bool _ocrAutoFillEnabled = true;
   bool _printVisitorBadge = true;
+  bool _idCollected = false;
   XFile? _frontIdImage;
   XFile? _backIdImage;
+  List<String> _availableCards = [];
+  String? _selectedCard;
+  bool _isSubmitting = false;
+
+
+  Future<void> _loadHosts() async {
+    try {
+      final homeData = await HomeService().getHomeData();
+
+      if (!mounted) return;
+
+      setState(() {
+        _hosts = homeData.hosts;
+        _availableCards = homeData.cards;
+        _isLoadingHosts = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _hostError = e.toString();
+        _isLoadingHosts = false;
+      });
+    }
+  }
+
+
+  Map<String, dynamic> _buildWalkInRequestBody({
+    required String cardNumber,
+  }) {
+    return {
+      'visitor_name': _fullNameEnController.text.trim(),
+      'purpose': _selectedPurpose,
+      'host_id': _selectedHost!.id,
+      'check_in': {
+        'id_type': _selectedIdType == 'Qatar ID'
+            ? 'qid'
+            : _selectedIdType.toLowerCase(),
+        'id_number': _qidNumberController.text.trim(),
+        'card_number': cardNumber,
+        'id_scanned': _isFrontCaptured &&
+            (_selectedIdType == 'Passport' || _isBackCaptured),
+        'id_collected': _idCollected,
+      },
+    };
+  }
+
+
+  Future<void> _submitWalkIn() async {
+    if (_isSubmitting) return;
+
+    // Check visitor name
+    if (_fullNameEnController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter visitor name')),
+      );
+      return;
+    }
+
+    // Check host selection
+    if (_selectedHost == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a host')),
+      );
+      return;
+    }
+
+    // Check card selection
+    if (_selectedCard == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select an access card')),
+      );
+      return;
+    }
+
+    // Check ID number
+    if (_qidNumberController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter ID number')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final body = _buildWalkInRequestBody(
+        cardNumber: _selectedCard!,
+      );
+
+      final response = await HomeService().walkInPunchIn(
+        body: body,
+      );
+
+      if (!mounted) return;
+
+      // Check whether the API explicitly reports failure.
+      if (response is Map && response['success'] == false) {
+        throw Exception(response['message'] ?? 'Punch in failed');
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const PunchInSuccessScreen(),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Punch in failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
+
+
+
+
+
 
   Future<void> _chooseIdFromGallery() async {
     final ImagePicker picker = ImagePicker();
@@ -320,12 +451,16 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   // Dropdown selected values
   String _selectedVisitorType = DummyData.sampleVisitorType;
   String _selectedOffice = DummyData.sampleOffice;
-  String _selectedHost = DummyData.sampleHost;
+  List<Host> _hosts = [];
+  Host? _selectedHost;
+  bool _isLoadingHosts = true;
+  String? _hostError;
   String _selectedPurpose = DummyData.samplePurpose;
 
   @override
   void initState() {
     super.initState();
+    _loadHosts();
     _fullNameEnController = TextEditingController();
     _fullNameArController = TextEditingController();
     _qidNumberController = TextEditingController();
@@ -417,6 +552,30 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                                 children: [
                                   _buildFormGrid(),
                                   const SizedBox(height: AppSpacing.large),
+
+                                  Row(
+                                    children: [
+                                      Checkbox(
+                                        value: _idCollected,
+                                        activeColor: AppColors.primary,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _idCollected = value ?? false;
+                                          });
+                                        },
+                                      ),
+                                      const Text(
+                                        'ID Collected',
+                                        style: AppTextStyles.body,
+                                      ),
+                                    ],
+                                  ),
+
+                                  const SizedBox(height: AppSpacing.large),
+
+
+
+
                                   _buildDurationSection(),
                                 ],
                               ),
@@ -862,6 +1021,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   }
 
   /// 3. Temporary access card
+
   Widget _buildTemporaryAccessCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.regular),
@@ -875,68 +1035,94 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
         children: [
           const Text(
             'Temporary access card',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.cardHeading,
           ),
+
           const SizedBox(height: AppSpacing.medium),
 
-          // Access Card Pill Box
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.mediumLarge),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: AppRadius.regularRadius,
-              border: Border.all(color: AppColors.primary, width: 1.5),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.smallRadius,
-                  ),
-                  child: const Icon(
-                    Icons.contactless_outlined,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: AppRadius.regularRadius,
                 ),
-                const SizedBox(width: AppSpacing.mediumLarge),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DummyData.sampleBadgeNumber,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        DummyData.sampleBadgeAccess,
-                        style: const TextStyle(
-                          color: AppColors.primaryDark,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: const Icon(
+                  Icons.contactless_outlined,
+                  color: AppColors.primary,
+                  size: 25,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.mediumLarge),
+              ),
 
-          // Print Visitor Badge Checkbox
+              const SizedBox(width: AppSpacing.medium),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Available access card',
+                      style: AppTextStyles.caption,
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    if (_isLoadingHosts)
+                      const Text('Loading cards...')
+
+                    else if (_hostError != null)
+                      const Text('Unable to load cards')
+
+                    else if (_availableCards.isEmpty)
+                        const Text('No cards available')
+
+                      else
+                        DropdownButtonFormField<String>(
+                          initialValue:
+                          _availableCards.contains(_selectedCard)
+                              ? _selectedCard
+                              : null,
+                          hint: const Text('Select a card'),
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadius.mediumRadius,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: AppRadius.mediumRadius,
+                              borderSide: BorderSide(
+                                color: AppColors.border,
+                              ),
+                            ),
+                          ),
+                          items: _availableCards.map((card) {
+                            return DropdownMenuItem<String>(
+                              value: card,
+                              child: Text(card),
+                            );
+                          }).toList(),
+                          onChanged: (card) {
+                            setState(() {
+                              _selectedCard = card;
+                            });
+                          },
+                        ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.medium),
+
+          Divider(color: AppColors.border),
+
           GestureDetector(
             onTap: () {
               setState(() {
@@ -945,31 +1131,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             },
             child: Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: _printVisitorBadge
-                        ? AppColors.primary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: _printVisitorBadge
-                          ? AppColors.primary
-                          : AppColors.border,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: _printVisitorBadge
-                      ? const Icon(
-                          Icons.check,
-                          size: 14,
-                          color: Colors.white,
-                        )
-                      : null,
+                Checkbox(
+                  value: _printVisitorBadge,
+                  activeColor: AppColors.primary,
+                  onChanged: (value) {
+                    setState(() {
+                      _printVisitorBadge = value ?? false;
+                    });
+                  },
                 ),
-                const SizedBox(width: AppSpacing.semiMedium),
                 const Text(
                   'Print visitor badge',
                   style: AppTextStyles.body,
@@ -981,6 +1151,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       ),
     );
   }
+
 
   // ---------------------------------------------------------------------------
   // RIGHT SIDE: VISITOR DETAILS FORM
@@ -1144,12 +1315,25 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
             const SizedBox(width: AppSpacing.regular),
             Expanded(
-              child: _buildDropdownField(
-                label: 'Meeting with (host)',
-                value: _selectedHost,
-                items: ['Omar Farouk', 'Sara Haddad', 'Khalid Al-Sulaiti'],
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedHost = val);
+              child: _isLoadingHosts
+                  ? const CircularProgressIndicator()
+                  : _hostError != null
+                  ? Text('Failed to load hosts: $_hostError')
+                  : DropdownButtonFormField<Host>(
+                decoration: const InputDecoration(
+                  labelText: 'Meeting with (host)',
+                ),
+                initialValue: _selectedHost,
+                items: _hosts.map((host) {
+                  return DropdownMenuItem<Host>(
+                    value: host,
+                    child: Text(host.name),
+                  );
+                }).toList(),
+                onChanged: (host) {
+                  setState(() {
+                    _selectedHost = host;
+                  });
                 },
               ),
             ),
@@ -1371,14 +1555,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
         // Confirm Punch In Button
         ElevatedButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const PunchInSuccessScreen(),
-              ),
-            );
-          },
+          onPressed: _isSubmitting ? null : _submitWalkIn,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
@@ -1390,17 +1567,29 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               borderRadius: AppRadius.mediumRadius,
             ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.login,
-                color: Colors.white,
-                size: 18,
-              ),
-              SizedBox(width: AppSpacing.small),
+              if (_isSubmitting)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              else
+                const Icon(
+                  Icons.login,
+                  color: Colors.white,
+                  size: 18,
+                ),
+
+              const SizedBox(width: AppSpacing.small),
+
               Text(
-                'Confirm Punch In · 11:04',
+                _isSubmitting ? 'Punching In...' : 'Confirm Punch In · 11:04',
                 style: AppTextStyles.primaryButton,
               ),
             ],

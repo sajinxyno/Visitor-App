@@ -18,6 +18,7 @@ class ApiEndpoints {
   static String visitorVisits(int visitorId) =>
       '/api/v1/reception/previous-visitors/$visitorId/visits';
 
-
+  static const String walkInPunchIn =
+      '/api/v1/reception/walk-ins';
 
 }
