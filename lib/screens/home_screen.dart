@@ -19,6 +19,7 @@ import 'group_checkin_screen.dart';
 import 'punch_out_screen.dart';
 import 'scan_invite_screen.dart';
 import 'visit_details_screen.dart';
+import 'visitor_details_screen.dart';
 import 'visitor_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -385,8 +386,23 @@ class _HomeScreenState extends State<HomeScreen> {
         endIndent: AppSpacing.regular,
       ),
       itemBuilder: (context, index) {
+        final visitor = visitors[index];
         return VisitorTile(
-          visitor: visitors[index],
+          visitor: visitor,
+          onTap: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => VisitorDetailsScreen(visitor: visitor),
+              ),
+            );
+
+            if (!mounted) return;
+
+            if (result == true) {
+              _fetchHomeData();
+            }
+          },
         );
       },
     );
