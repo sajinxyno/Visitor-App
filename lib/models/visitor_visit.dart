@@ -2,6 +2,8 @@
 class VisitorVisit {
   final int id;
   final int visitorId;
+  final String visitorName;
+  final String visitorCompany;
   final String tenantName;
   final String hostName;
   final String purpose;
@@ -18,9 +20,12 @@ class VisitorVisit {
   final String? meetingRoom;
   final String? receptionNote;
 
+
   const VisitorVisit({
     required this.id,
     required this.visitorId,
+    required this.visitorName,
+    required this.visitorCompany,
     required this.tenantName,
     required this.hostName,
     required this.purpose,
@@ -44,6 +49,8 @@ class VisitorVisit {
       visitorId: json['visitor_id'] is int
           ? json['visitor_id']
           : int.parse((json['visitor_id'] ?? '0').toString()),
+      visitorName: json['visitor']?['full_name'] ?? '',
+      visitorCompany: json['visitor']?['company'] ?? '',
       tenantName: json['tenant']?['name'] ??
           json['tenant_name'] ??
           (json['tenant'] is String ? json['tenant'] : '') ??

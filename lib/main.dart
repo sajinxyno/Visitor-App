@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:visitor_app/screens/login_screen.dart';
 import 'package:visitor_app/screens/visit_details_screen.dart';
 
 
@@ -42,7 +43,7 @@ class VisitorApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const VisitDetailsScreen(),
+      home: const LoginScreen(),
     );
   }
 }

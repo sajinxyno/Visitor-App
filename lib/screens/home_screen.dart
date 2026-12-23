@@ -367,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildCurrentVisitorsList() {
-    final visitors = _filteredCurrentVisitors;
+    final visitors = _homeData?.insideVisitors ?? [];
     if (visitors.isEmpty) {
       return const Center(
         child: Text(
