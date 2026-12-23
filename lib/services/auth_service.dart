@@ -2,7 +2,7 @@
 import 'api_service.dart';
 import 'api_endpoints.dart';
 import 'token_storage.dart';
-import 'api_service.dart';
+
 
 class AuthService {
   final ApiService apiService;
@@ -50,7 +50,7 @@ class AuthService {
     );
 
     // Get token from API response
-    final token = response['token'];
+    final token = response['data']['token'];
 
 
 

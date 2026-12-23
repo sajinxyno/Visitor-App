@@ -1,5 +1,6 @@
 import '../models/automatic_check.dart';
 import '../models/dashboard_stats.dart';
+import '../models/previous_visitor.dart';
 import '../models/staff.dart';
 import '../models/visitor.dart';
 import 'visitor_data.dart';
@@ -29,6 +30,7 @@ class DummyData {
 
   // Visitors List
   static List<Visitor> get visitors => VisitorData.visitors;
+  static List<PreviousVisitor> get previousVisitors => VisitorData.previousVisitors;
 
   // Left Panel Texts
   static const String portalTitle = 'Visitor Portal';
@@ -73,7 +75,6 @@ class DummyData {
   ];
 
   static const List<String> punchInSteps = [
-    'Scan ID',
     'Visit details',
     'Card & confirm',
   ];

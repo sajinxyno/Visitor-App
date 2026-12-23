@@ -5,6 +5,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_text_styles.dart';
 import '../services/auth_service.dart';
+import '../services/api_service.dart';
+import 'otp_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -26,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    ApiService.resetRedirectFlag();
     _selectedShift = DummyData.shifts.first;
   }
 
@@ -60,8 +63,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       debugPrint('Login response: $response');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login API responded successfully')),
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OtpScreen(
+            email: _usernameController.text.trim(),
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;

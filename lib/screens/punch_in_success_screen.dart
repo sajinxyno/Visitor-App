@@ -23,7 +23,7 @@ class PunchInSuccessScreen extends StatelessWidget {
             time: DummyData.punchInSuccessTime,
             middle: const StepIndicator(
               steps: DummyData.punchInSteps,
-              currentStep: 2, // Step 3 active / completed
+              currentStep: 1, // Step 2 active / completed
             ),
             onBackPressed: () {
               if (Navigator.canPop(context)) {

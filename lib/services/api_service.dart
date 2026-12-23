@@ -56,7 +56,10 @@ class ApiService {
       headers: headers,
     );
 
-    return await  _handleResponse(response);
+    return await _handleResponse(
+      response,
+      requiresAuth: requiresAuth,
+    );
   }
 
 
@@ -79,7 +82,10 @@ class ApiService {
       body: jsonEncode(body),
     );
 
-    return await  _handleResponse(response);
+    return await _handleResponse(
+      response,
+      requiresAuth: requiresAuth,
+    );
   }
 
 
@@ -102,7 +108,10 @@ class ApiService {
       body: jsonEncode(body),
     );
 
-    return await  _handleResponse(response);
+    return await _handleResponse(
+      response,
+      requiresAuth: requiresAuth,
+    );
   }
 
 
@@ -126,7 +135,10 @@ class ApiService {
       body: jsonEncode(body),
     );
 
-    return await  _handleResponse(response);
+    return await _handleResponse(
+      response,
+      requiresAuth: requiresAuth,
+    );
   }
 
 
@@ -147,28 +159,34 @@ class ApiService {
       headers: headers,
     );
 
-    return await  _handleResponse(response);
+    return await _handleResponse(
+      response,
+      requiresAuth: requiresAuth,
+    );
   }
 
 
 
   // Common response handler
   Future<dynamic> _handleResponse(
-      http.Response response,
-      ) async {
-    if (response.statusCode == 401) {
+      http.Response response, {
+        bool requiresAuth = true,
+      }) async {
+    if (response.statusCode == 401 && requiresAuth) {
       await _tokenStorage.clearToken();
 
-if (!_isRedirecting) {
-  _isRedirecting = true;
+      if (!_isRedirecting) {
+        _isRedirecting = true;
 
-  navigatorKey.currentState?.pushAndRemoveUntil(
-    MaterialPageRoute(
-      builder: (context) => const LoginScreen(),
-    ),
-        (route) => false,
-  );
-}
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          navigatorKey.currentState?.pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => const LoginScreen(),
+            ),
+            (route) => false,
+          );
+        });
+      }
 
       throw Exception(
         'Session expired. Please login again.',

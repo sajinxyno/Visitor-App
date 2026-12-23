@@ -7,9 +7,23 @@ import '../theme/app_text_styles.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/screen_header.dart';
 import '../widgets/step_indicator.dart';
+import 'punch_in_success_screen.dart';
+import 'package:visitor_app/screens/id_camera_screen.dart';
+
+import 'dart:io';
+import '../services/id_ocr_service.dart';
+import '../services/id_text_parser.dart';
+import 'package:image_picker/image_picker.dart';
+import '../models/host.dart';
+import '../services/home_service.dart';
+
+
+
 
 class VisitDetailsScreen extends StatefulWidget {
   const VisitDetailsScreen({super.key});
+
+
 
   @override
   State<VisitDetailsScreen> createState() => _VisitDetailsScreenState();
@@ -19,6 +33,410 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   int _selectedDurationIndex = 1; // "1 hour" selected by default
   bool _ocrAutoFillEnabled = true;
   bool _printVisitorBadge = true;
+  bool _idCollected = false;
+  XFile? _frontIdImage;
+  XFile? _backIdImage;
+  List<String> _availableCards = [];
+  String? _selectedCard;
+  bool _isSubmitting = false;
+
+
+  Future<void> _loadHosts() async {
+    try {
+      final homeData = await HomeService().getHomeData();
+
+      if (!mounted) return;
+
+      setState(() {
+        _hosts = homeData.hosts;
+        _availableCards = homeData.cards;
+        _isLoadingHosts = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _hostError = e.toString();
+        _isLoadingHosts = false;
+      });
+    }
+  }
+
+
+  Map<String, dynamic> _buildWalkInRequestBody({
+    required String cardNumber,
+  }) {
+    return {
+      'visitor_name': _fullNameEnController.text.trim(),
+      'purpose': _selectedPurpose,
+      'host_id': _selectedHost!.id,
+      'check_in': {
+        'id_type': _selectedIdType == 'Qatar ID'
+            ? 'qid'
+            : _selectedIdType.toLowerCase(),
+        'id_number': _qidNumberController.text.trim(),
+        'card_number': cardNumber,
+        'id_scanned': _isFrontCaptured &&
+            (_selectedIdType == 'Passport' || _isBackCaptured),
+        'id_collected': _idCollected,
+      },
+    };
+  }
+
+
+  Future<void> _submitWalkIn() async {
+    if (_isSubmitting) return;
+
+    // Check visitor name
+    if (_fullNameEnController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter visitor name')),
+      );
+      return;
+    }
+
+    // Check host selection
+    if (_selectedHost == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a host')),
+      );
+      return;
+    }
+
+    // Check card selection
+    if (_selectedCard == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select an access card')),
+      );
+      return;
+    }
+
+    // Check ID number
+    if (_qidNumberController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter ID number')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final body = _buildWalkInRequestBody(
+        cardNumber: _selectedCard!,
+      );
+
+      final response = await HomeService().walkInPunchIn(
+        body: body,
+      );
+
+      if (!mounted) return;
+
+      // Check whether the API explicitly reports failure.
+      if (response is Map && response['success'] == false) {
+        throw Exception(response['message'] ?? 'Punch in failed');
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const PunchInSuccessScreen(),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Punch in failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
+
+
+
+
+
+
+  Future<void> _chooseIdFromGallery() async {
+    final ImagePicker picker = ImagePicker();
+
+    final image = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (image == null || !mounted) return;
+
+    setState(() {
+      _frontIdImage = image;
+      _isFrontCaptured = true;
+    });
+
+    await _processOcr();
+  }
+
+
+  Future<void> _processOcr() async {
+    if (_frontIdImage == null) return;
+
+    try {
+      final ocrService = IdOcrService();
+      final StringBuffer combinedTextBuffer = StringBuffer();
+
+      // Extract text from front image
+      final frontText = await ocrService.extractText(_frontIdImage!.path);
+      combinedTextBuffer.writeln(frontText);
+
+      // Extract text from back image if document type is not Passport and back photo exists
+      if (_selectedIdType != 'Passport' && _backIdImage != null) {
+        final backText = await ocrService.extractText(_backIdImage!.path);
+        combinedTextBuffer.writeln(backText);
+      }
+
+      final fullText = combinedTextBuffer.toString().trim();
+
+      debugPrint('========== OCR RESULT ==========');
+      debugPrint(fullText);
+
+      final extractedData = IdTextParser.parse(fullText);
+
+      debugPrint('========== PARSED DATA ==========');
+      debugPrint('English Name: ${extractedData.fullNameEnglish}');
+      debugPrint('Arabic Name: ${extractedData.fullNameArabic}');
+      debugPrint('ID Number: ${extractedData.idNumber}');
+      debugPrint('Nationality: ${extractedData.nationality}');
+      debugPrint('Date of Birth: ${extractedData.dateOfBirth}');
+      debugPrint('Expiry Date: ${extractedData.expiryDate}');
+
+      if (!mounted) return;
+
+      if (_ocrAutoFillEnabled) {
+        _populateFormWithOcr(extractedData);
+      } else {
+        _showOcrResultNotification(extractedData);
+      }
+    } catch (e) {
+      debugPrint('OCR ERROR: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('OCR processing failed: $e')),
+      );
+    }
+  }
+
+  void _populateFormWithOcr(IdExtractedData data) {
+    final hasExtractedData = [
+      data.fullNameEnglish,
+      data.fullNameArabic,
+      data.idNumber,
+      data.nationality,
+      data.dateOfBirth,
+      data.expiryDate,
+    ].any((value) => value != null && value.trim().isNotEmpty);
+
+    if (!hasExtractedData) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No ID information detected. Please try scanning again.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      if (data.fullNameEnglish?.trim().isNotEmpty == true) {
+        _fullNameEnController.text = data.fullNameEnglish!.trim();
+      }
+
+      if (data.fullNameArabic?.trim().isNotEmpty == true) {
+        _fullNameArController.text = data.fullNameArabic!.trim();
+      }
+
+      if (data.idNumber?.trim().isNotEmpty == true) {
+        _qidNumberController.text = data.idNumber!.trim();
+      }
+
+      if (data.nationality?.trim().isNotEmpty == true) {
+        _nationalityController.text = data.nationality!.trim();
+      }
+
+      if (data.dateOfBirth?.trim().isNotEmpty == true) {
+        _dobController.text = data.dateOfBirth!.trim();
+      }
+
+      if (data.expiryDate?.trim().isNotEmpty == true) {
+        _idExpiryController.text = data.expiryDate!.trim();
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('ID information extracted. Please review the form.'),
+      ),
+    );
+  }
+
+  void _showOcrResultNotification(IdExtractedData data) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('OCR Extracted Data'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Auto-fill is currently disabled. Below is the data read from the document:',
+                  style: TextStyle(fontSize: 13, color: AppColors.textGrey),
+                ),
+                const SizedBox(height: AppSpacing.medium),
+                _buildOcrDetailRow('English Name', data.fullNameEnglish),
+                _buildOcrDetailRow('Arabic Name', data.fullNameArabic),
+                _buildOcrDetailRow('ID Number', data.idNumber),
+                _buildOcrDetailRow('Nationality', data.nationality),
+                _buildOcrDetailRow('Date of Birth', data.dateOfBirth),
+                _buildOcrDetailRow('Expiry Date', data.expiryDate),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _populateFormWithOcr(data);
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Apply to Form'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildOcrDetailRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(
+              '$label:',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              (value != null && value.isNotEmpty) ? value : 'Not detected',
+              style: TextStyle(
+                fontSize: 13,
+                color: (value != null && value.isNotEmpty)
+                    ? AppColors.textDark
+                    : AppColors.textGrey,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Opens IdCameraScreen and receives the photo when the user taps Use Photo.
+  Future<XFile?> _openIdCamera() async {
+    final image = await Navigator.push<XFile>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const IdCameraScreen(),
+      ),
+    );
+
+    return image;
+  }
+
+  Future<void> _captureIdDocuments() async {
+    if (_isScanning) return;
+
+    setState(() {
+      _isScanning = true;
+    });
+
+    try {
+      // Capture front image.
+      if (_frontIdImage == null) {
+        final frontImage = await _openIdCamera();
+
+        if (!mounted || frontImage == null) {
+          setState(() => _isScanning = false);
+          return;
+        }
+
+        setState(() {
+          _frontIdImage = frontImage;
+          _isFrontCaptured = true;
+        });
+      }
+
+      // Passport requires only the front page.
+      if (_selectedIdType == 'Passport') {
+        await _processOcr();
+        return;
+      }
+
+      // Capture back image for other document types.
+      if (_backIdImage == null) {
+        final backImage = await _openIdCamera();
+
+        if (!mounted || backImage == null) {
+          setState(() => _isScanning = false);
+          return;
+        }
+
+        setState(() {
+          _backIdImage = backImage;
+          _isBackCaptured = true;
+        });
+      }
+
+      // Process combined OCR text after both sides are captured.
+      await _processOcr();
+
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ID capture failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isScanning = false;
+        });
+      }
+    }
+  }
+
+  // ID Document scanning & selection state
+  String _selectedIdType = DummyData.idTypes[0]; // 'Qatar ID'
+  bool _isScanning = false;
+  bool _isFrontCaptured = false;
+  bool _isBackCaptured = false;
 
   // Controllers for form fields
   late final TextEditingController _fullNameEnController;
@@ -33,21 +451,22 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   // Dropdown selected values
   String _selectedVisitorType = DummyData.sampleVisitorType;
   String _selectedOffice = DummyData.sampleOffice;
-  String _selectedHost = DummyData.sampleHost;
+  List<Host> _hosts = [];
+  Host? _selectedHost;
+  bool _isLoadingHosts = true;
+  String? _hostError;
   String _selectedPurpose = DummyData.samplePurpose;
 
   @override
   void initState() {
     super.initState();
-    _fullNameEnController =
-        TextEditingController(text: DummyData.sampleFullNameEn);
-    _fullNameArController =
-        TextEditingController(text: DummyData.sampleFullNameAr);
-    _qidNumberController = TextEditingController(text: DummyData.sampleQid);
-    _nationalityController =
-        TextEditingController(text: DummyData.sampleNationality);
-    _dobController = TextEditingController(text: DummyData.sampleDob);
-    _idExpiryController = TextEditingController(text: DummyData.sampleIdExpiry);
+    _loadHosts();
+    _fullNameEnController = TextEditingController();
+    _fullNameArController = TextEditingController();
+    _qidNumberController = TextEditingController();
+    _nationalityController = TextEditingController();
+    _dobController = TextEditingController();
+    _idExpiryController = TextEditingController();
     _mobileNumberController =
         TextEditingController(text: DummyData.sampleMobile);
     _companyController = TextEditingController(text: DummyData.sampleCompany);
@@ -79,7 +498,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             time: '11:04',
             middle: const StepIndicator(
               steps: DummyData.punchInSteps,
-              currentStep: 1, // Step 2 (0-indexed: 1) active
+              currentStep: 0, // Step 1 (0-indexed: 0) active
             ),
           ),
 
@@ -133,6 +552,30 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                                 children: [
                                   _buildFormGrid(),
                                   const SizedBox(height: AppSpacing.large),
+
+                                  Row(
+                                    children: [
+                                      Checkbox(
+                                        value: _idCollected,
+                                        activeColor: AppColors.primary,
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _idCollected = value ?? false;
+                                          });
+                                        },
+                                      ),
+                                      const Text(
+                                        'ID Collected',
+                                        style: AppTextStyles.body,
+                                      ),
+                                    ],
+                                  ),
+
+                                  const SizedBox(height: AppSpacing.large),
+
+
+
+
                                   _buildDurationSection(),
                                 ],
                               ),
@@ -162,6 +605,8 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
   /// 1. ID document card with 2 dashed boxes & OCR toggle switch
   Widget _buildIdDocumentCard() {
+    final requiresBack = _selectedIdType != 'Passport';
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
@@ -172,7 +617,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Title & Rescan Action
+          // Header: Title & Scan Action Button
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -181,45 +626,173 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                 style: AppTextStyles.cardHeading,
               ),
               GestureDetector(
-                onTap: () {},
-                child: const Text(
-                  'Rescan',
-                  style: AppTextStyles.link,
+                onTap: _captureIdDocuments,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_isScanning) ...[
+                      const SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ] else ...[
+                      const Icon(
+                        Icons.document_scanner_outlined,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      _isScanning ? 'Scanning...' : 'Scan',
+                      style: AppTextStyles.link,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.medium),
+
+          // ID Document Type Dropdown Selector
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Document type',
+                style: AppTextStyles.caption,
+              ),
+              const SizedBox(height: 4),
+              Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.medium),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: AppRadius.smallRadius,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: DummyData.idTypes.contains(_selectedIdType)
+                        ? _selectedIdType
+                        : DummyData.idTypes.first,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: AppColors.textGrey,
+                      size: 18,
+                    ),
+                    isExpanded: true,
+                    style: const TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onChanged: (String? newValue) {
+                      if (newValue != null && newValue != _selectedIdType) {
+                        setState(() {
+                          _selectedIdType = newValue;
+
+                          // Clear previously captured images.
+                          _frontIdImage = null;
+                          _backIdImage = null;
+
+                          // Reset capture status.
+                          _isFrontCaptured = false;
+                          _isBackCaptured = false;
+
+                          // Clear previous document's form values
+                          _fullNameEnController.clear();
+                          _fullNameArController.clear();
+                          _qidNumberController.clear();
+                          _nationalityController.clear();
+                          _dobController.clear();
+                          _idExpiryController.clear();
+                        });
+                      }
+                    },
+                    items: DummyData.idTypes
+                        .map<DropdownMenuItem<String>>((String type) {
+                      return DropdownMenuItem<String>(
+                        value: type,
+                        child: Text(type),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.mediumLarge),
 
-          // Dashed Front & Back Boxes
+          // Dashed Front & Back Capture Boxes
           Row(
             children: [
+              // Front Capture Box
               Expanded(
                 child: DashedBox(
                   borderRadius: AppRadius.regular,
-                  color: const Color(0xFFCBD5E1),
+                  color: _isFrontCaptured
+                      ? AppColors.primary
+                      : const Color(0xFFCBD5E1),
                   strokeWidth: 1.5,
                   child: Container(
                     height: 100,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.mediumLarge,
-                      horizontal: AppSpacing.small,
-                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceSubtle,
+                      color: _isFrontCaptured
+                          ? AppColors.primaryLight.withValues(alpha: 0.3)
+                          : AppColors.surfaceSubtle,
                       borderRadius: AppRadius.regularRadius,
                     ),
-                    child: const Column(
+                    clipBehavior: Clip.antiAlias,
+                    child: _frontIdImage != null
+                        ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.file(
+                          File(_frontIdImage!.path),
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          child: Container(
+                            color: Colors.black54,
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: const Text(
+                              'Front captured',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                        : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.badge_outlined,
+                          _selectedIdType == 'Passport'
+                              ? Icons.menu_book_outlined
+                              : Icons.badge_outlined,
                           color: AppColors.textGrey,
-                          size: 28,
+                          size: 26,
                         ),
-                        SizedBox(height: AppSpacing.small),
+                        const SizedBox(height: AppSpacing.small),
                         Text(
-                          'QID front · captured',
+                          _selectedIdType == 'Passport'
+                              ? 'Scan photo page'
+                              : 'Scan front side',
                           textAlign: TextAlign.center,
                           style: AppTextStyles.smallCaption,
                         ),
@@ -228,44 +801,91 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.medium),
-              Expanded(
-                child: DashedBox(
-                  borderRadius: AppRadius.regular,
-                  color: const Color(0xFFCBD5E1),
-                  strokeWidth: 1.5,
-                  child: Container(
-                    height: 100,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.mediumLarge,
-                      horizontal: AppSpacing.small,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceSubtle,
-                      borderRadius: AppRadius.regularRadius,
-                    ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.credit_card_outlined,
-                          color: AppColors.textGrey,
-                          size: 28,
-                        ),
-                        SizedBox(height: AppSpacing.small),
-                        Text(
-                          'QID back · captured',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.smallCaption,
-                        ),
-                      ],
+              // Back Capture Box (Only if document type requires back side)
+              // Back Capture Box
+              if (requiresBack) ...[
+                const SizedBox(width: AppSpacing.medium),
+                Expanded(
+                  child: DashedBox(
+                    borderRadius: AppRadius.regular,
+                    color: _isBackCaptured
+                        ? AppColors.primary
+                        : const Color(0xFFCBD5E1),
+                    strokeWidth: 1.5,
+                    child: Container(
+                      height: 100,
+                      decoration: BoxDecoration(
+                        color: _isBackCaptured
+                            ? AppColors.primaryLight.withValues(alpha: 0.3)
+                            : AppColors.surfaceSubtle,
+                        borderRadius: AppRadius.regularRadius,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _backIdImage != null
+                          ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.file(
+                            File(_backIdImage!.path),
+                            fit: BoxFit.cover,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            child: Container(
+                              color: Colors.black54,
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: const Text(
+                                'Back captured',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                          : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.credit_card_outlined,
+                            color: AppColors.textGrey,
+                            size: 26,
+                          ),
+                          const SizedBox(height: AppSpacing.small),
+                          Text(
+                            'Scan back side',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.smallCaption,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+  ],),
           const SizedBox(height: AppSpacing.mediumLarge),
+          const SizedBox(height: AppSpacing.medium),
+
+// Choose ID image from Gallery
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _chooseIdFromGallery,
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Choose ID Image from Gallery'),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.mediumLarge),
+
+// OCR Auto-fill Section
 
           // OCR Auto-fill Section
           Container(
@@ -401,6 +1021,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   }
 
   /// 3. Temporary access card
+
   Widget _buildTemporaryAccessCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.regular),
@@ -414,68 +1035,94 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
         children: [
           const Text(
             'Temporary access card',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.cardHeading,
           ),
+
           const SizedBox(height: AppSpacing.medium),
 
-          // Access Card Pill Box
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.mediumLarge),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: AppRadius.regularRadius,
-              border: Border.all(color: AppColors.primary, width: 1.5),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.smallRadius,
-                  ),
-                  child: const Icon(
-                    Icons.contactless_outlined,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: AppRadius.regularRadius,
                 ),
-                const SizedBox(width: AppSpacing.mediumLarge),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DummyData.sampleBadgeNumber,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        DummyData.sampleBadgeAccess,
-                        style: const TextStyle(
-                          color: AppColors.primaryDark,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: const Icon(
+                  Icons.contactless_outlined,
+                  color: AppColors.primary,
+                  size: 25,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.mediumLarge),
+              ),
 
-          // Print Visitor Badge Checkbox
+              const SizedBox(width: AppSpacing.medium),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Available access card',
+                      style: AppTextStyles.caption,
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    if (_isLoadingHosts)
+                      const Text('Loading cards...')
+
+                    else if (_hostError != null)
+                      const Text('Unable to load cards')
+
+                    else if (_availableCards.isEmpty)
+                        const Text('No cards available')
+
+                      else
+                        DropdownButtonFormField<String>(
+                          initialValue:
+                          _availableCards.contains(_selectedCard)
+                              ? _selectedCard
+                              : null,
+                          hint: const Text('Select a card'),
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadius.mediumRadius,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: AppRadius.mediumRadius,
+                              borderSide: BorderSide(
+                                color: AppColors.border,
+                              ),
+                            ),
+                          ),
+                          items: _availableCards.map((card) {
+                            return DropdownMenuItem<String>(
+                              value: card,
+                              child: Text(card),
+                            );
+                          }).toList(),
+                          onChanged: (card) {
+                            setState(() {
+                              _selectedCard = card;
+                            });
+                          },
+                        ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.medium),
+
+          Divider(color: AppColors.border),
+
           GestureDetector(
             onTap: () {
               setState(() {
@@ -484,31 +1131,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             },
             child: Row(
               children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: _printVisitorBadge
-                        ? AppColors.primary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: _printVisitorBadge
-                          ? AppColors.primary
-                          : AppColors.border,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: _printVisitorBadge
-                      ? const Icon(
-                          Icons.check,
-                          size: 14,
-                          color: Colors.white,
-                        )
-                      : null,
+                Checkbox(
+                  value: _printVisitorBadge,
+                  activeColor: AppColors.primary,
+                  onChanged: (value) {
+                    setState(() {
+                      _printVisitorBadge = value ?? false;
+                    });
+                  },
                 ),
-                const SizedBox(width: AppSpacing.semiMedium),
                 const Text(
                   'Print visitor badge',
                   style: AppTextStyles.body,
@@ -520,6 +1151,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       ),
     );
   }
+
 
   // ---------------------------------------------------------------------------
   // RIGHT SIDE: VISITOR DETAILS FORM
@@ -542,18 +1174,18 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             color: AppColors.primaryLight,
             borderRadius: AppRadius.extraLargeRadius,
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.crop_free,
                 size: 15,
                 color: AppColors.primary,
               ),
-              SizedBox(width: AppSpacing.xxs),
+              const SizedBox(width: AppSpacing.xxs),
               Text(
-                'Filled from Qatar ID — please check',
-                style: TextStyle(
+                'Filled from $_selectedIdType — please check',
+                style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -592,7 +1224,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             const SizedBox(width: AppSpacing.regular),
             Expanded(
               child: _buildFormField(
-                label: 'QID number',
+                label: 'National ID',
                 controller: _qidNumberController,
                 isAutoFilled: true,
               ),
@@ -683,12 +1315,25 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
             ),
             const SizedBox(width: AppSpacing.regular),
             Expanded(
-              child: _buildDropdownField(
-                label: 'Meeting with (host)',
-                value: _selectedHost,
-                items: ['Omar Farouk', 'Sara Haddad', 'Khalid Al-Sulaiti'],
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedHost = val);
+              child: _isLoadingHosts
+                  ? const CircularProgressIndicator()
+                  : _hostError != null
+                  ? Text('Failed to load hosts: $_hostError')
+                  : DropdownButtonFormField<Host>(
+                decoration: const InputDecoration(
+                  labelText: 'Meeting with (host)',
+                ),
+                initialValue: _selectedHost,
+                items: _hosts.map((host) {
+                  return DropdownMenuItem<Host>(
+                    value: host,
+                    child: Text(host.name),
+                  );
+                }).toList(),
+                onChanged: (host) {
+                  setState(() {
+                    _selectedHost = host;
+                  });
                 },
               ),
             ),
@@ -910,7 +1555,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
         // Confirm Punch In Button
         ElevatedButton(
-          onPressed: () {},
+          onPressed: _isSubmitting ? null : _submitWalkIn,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             elevation: 0,
@@ -922,17 +1567,29 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               borderRadius: AppRadius.mediumRadius,
             ),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.login,
-                color: Colors.white,
-                size: 18,
-              ),
-              SizedBox(width: AppSpacing.small),
+              if (_isSubmitting)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              else
+                const Icon(
+                  Icons.login,
+                  color: Colors.white,
+                  size: 18,
+                ),
+
+              const SizedBox(width: AppSpacing.small),
+
               Text(
-                'Confirm Punch In · 11:04',
+                _isSubmitting ? 'Punching In...' : 'Confirm Punch In · 11:04',
                 style: AppTextStyles.primaryButton,
               ),
             ],

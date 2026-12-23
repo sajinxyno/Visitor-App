@@ -1,4 +1,5 @@
 import '../models/visitor.dart';
+import '../models/previous_visitor.dart';
 
 class VisitorData {
   VisitorData._();
@@ -113,4 +114,56 @@ class VisitorData {
       isOverstay: false,
     ),
   ];
+
+  static const List<PreviousVisitor> previousVisitors = [
+    PreviousVisitor(
+      id: 14,
+      fullName: 'SHAJEER MUHAMMED',
+      company: null,
+      lastVisitDate: '2026-12-18',
+    ),
+    PreviousVisitor(
+      id: 15,
+      fullName: 'Elena Petrova',
+      company: 'Doha Capital',
+      lastVisitDate: '2026-12-17',
+    ),
+    PreviousVisitor(
+      id: 16,
+      fullName: 'Ahmed Al-Kuwari',
+      company: 'Al Noor Legal',
+      lastVisitDate: '2026-12-15',
+    ),
+    PreviousVisitor(
+      id: 17,
+      fullName: 'Priya Menon',
+      company: 'Gulf Tech Solutions',
+      lastVisitDate: '2026-12-10',
+    ),
+    PreviousVisitor(
+      id: 18,
+      fullName: 'Mohammed Saleh',
+      company: null,
+      lastVisitDate: '2026-12-05',
+    ),
+    PreviousVisitor(
+      id: 19,
+      fullName: 'Sarah Jenkins',
+      company: 'Global Logistics',
+      lastVisitDate: '2026-11-28',
+    ),
+    PreviousVisitor(
+      id: 20,
+      fullName: 'Tariq Nasser',
+      company: 'Pearl Health Clinic',
+      lastVisitDate: '2026-11-20',
+    ),
+    PreviousVisitor(
+      id: 21,
+      fullName: 'Fatima Al-Mansoori',
+      company: 'Al Noor Legal',
+      lastVisitDate: '2026-11-14',
+    ),
+  ];
 }
+

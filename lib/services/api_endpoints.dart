@@ -8,4 +8,17 @@ class ApiEndpoints {
 
   static const String verifyOtp =
       '/api/v1/reception/auth/verify-otp';
+
+  static const String receptionHome = '/api/v1/reception';
+
+
+  static const String previousVisitors =
+      '/api/v1/reception/previous-visitors';
+
+  static String visitorVisits(int visitorId) =>
+      '/api/v1/reception/previous-visitors/$visitorId/visits';
+
+  static const String walkInPunchIn =
+      '/api/v1/reception/walk-ins';
+
 }

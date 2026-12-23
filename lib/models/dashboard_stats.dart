@@ -10,4 +10,12 @@ class DashboardStats {
     required this.cardsAtDesk,
     required this.overstays,
   });
+  factory DashboardStats.fromJson(Map<String, dynamic> json) {
+    return DashboardStats(
+      insideNow: json['inside'] ?? 0,
+      expected: json['expected'] ?? 0,
+      cardsAtDesk: json['available_cards'] ?? 0,
+      overstays: json['overstays'] ?? 0,
+    );
+  }
 }

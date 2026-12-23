@@ -38,4 +38,19 @@ class Visitor {
       isOverstay: json['isOverstay'] == true,
     );
   }
+
+  factory Visitor.fromExpectedJson(Map<String, dynamic> json) {
+    return Visitor(
+      id: json['id'].toString(),
+      name: json['visitor_name'] ?? '',
+      initials: '',
+      company: json['visitor_company'] ?? '',
+      hostName: json['host_name'] ?? '',
+      floor: '',
+      duration: json['expected_duration'] ?? '',
+      checkInTime: '',
+      badgeNumber: '',
+      isOverstay: false,
+    );
+  }
 }
