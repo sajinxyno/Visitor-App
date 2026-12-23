@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
+import '../models/visitor_visit.dart';
+import '../services/home_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
@@ -7,26 +9,37 @@ import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class PunchOutScreen extends StatefulWidget {
-  const PunchOutScreen({super.key});
+  final VisitorVisit? visitor;
+
+  const PunchOutScreen({
+    super.key,
+    this.visitor,
+  });
 
   @override
   State<PunchOutScreen> createState() => _PunchOutScreenState();
 }
 
 class _PunchOutScreenState extends State<PunchOutScreen> {
+  final HomeService _homeService = HomeService();
   late final TextEditingController _searchController;
+  late final TextEditingController _commentController;
   bool _isCardReturned = true;
+  bool _isIdReturned = true;
   int _selectedRating = 4; // 4 stars selected out of 5
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    _commentController = TextEditingController(text: 'Visit completed.');
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _commentController.dispose();
     super.dispose();
   }
 
@@ -115,8 +128,18 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
                                   const SizedBox(height: AppSpacing.large),
 
+                                  // ID Return Options
+                                  _buildIdReturnSection(),
+
+                                  const SizedBox(height: AppSpacing.large),
+
                                   // Visitor Rating (Optional)
                                   _buildVisitorRatingRow(),
+
+                                  const SizedBox(height: AppSpacing.large),
+
+                                  // Exit Comment Field
+                                  _buildExitCommentSection(),
                                 ],
                               ),
                             ),
@@ -303,14 +326,23 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
   /// Visitor Avatar, Name & Card Detected Pill Tag
   Widget _buildDetectedVisitorHeader() {
+    final v = widget.visitor;
+    final name = v?.visitorName.isNotEmpty == true ? v!.visitorName : DummyData.sampleFullNameEn;
+    final company = v?.visitorCompany.isNotEmpty == true ? v!.visitorCompany : 'Qatar Logistics';
+    final cardNo = v?.cardNumber.isNotEmpty == true ? v!.cardNumber : '284••••312';
+    final purpose = v?.purpose.isNotEmpty == true ? v!.purpose : 'Business meeting';
+    final initials = v?.visitorName.isNotEmpty == true
+        ? v!.visitorName.split(' ').map((s) => s.isNotEmpty ? s[0] : '').take(2).join().toUpperCase()
+        : 'AK';
+
     return Row(
       children: [
         CircleAvatar(
           radius: AppSpacing.extraLarge,
           backgroundColor: AppColors.primaryLight,
-          child: const Text(
-            'AK',
-            style: TextStyle(
+          child: Text(
+            initials,
+            style: const TextStyle(
               color: AppColors.primary,
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -318,17 +350,17 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           ),
         ),
         const SizedBox(width: AppSpacing.mediumLarge),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                DummyData.sampleFullNameEn,
+                name,
                 style: AppTextStyles.screenTitle,
               ),
-              SizedBox(height: 3),
+              const SizedBox(height: 3),
               Text(
-                'Qatar Logistics · QID 284••••312 · Business meeting',
+                '$company · QID $cardNo · $purpose',
                 style: AppTextStyles.subtitle,
               ),
             ],
@@ -361,6 +393,13 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
   /// 3 Summary Boxes (Met with, Punch in, Punch out)
   Widget _buildVisitSummaryRow() {
+    final v = widget.visitor;
+    final hostName = v?.hostName.isNotEmpty == true ? v!.hostName : DummyData.sampleHostName;
+    final tenantFloor = v != null && v.tenantName.isNotEmpty
+        ? '${v.tenantName} · Floor ${v.floor}'
+        : 'Al Noor Legal · Floor 12';
+    final punchInTime = v?.punchInTime.isNotEmpty == true ? v!.punchInTime : DummyData.samplePunchedInTime;
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.regular),
       decoration: BoxDecoration(
@@ -373,8 +412,8 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           Expanded(
             child: _buildSummaryColumn(
               label: 'Met with',
-              title: DummyData.sampleHostName,
-              subtitle: 'Al Noor Legal · Floor 12',
+              title: hostName,
+              subtitle: tenantFloor,
             ),
           ),
           Container(height: 36, width: 1, color: AppColors.border),
@@ -383,7 +422,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               padding: const EdgeInsets.only(left: AppSpacing.regular),
               child: _buildSummaryColumn(
                 label: 'Punch in',
-                title: DummyData.samplePunchedInTime,
+                title: punchInTime,
                 subtitle: 'Desk 1 · Maria R.',
               ),
             ),
@@ -434,20 +473,24 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
   /// Total Time on Premises & Overstay Pill (Neatly laid out on 1 line)
   Widget _buildTimeOnPremisesRow() {
+    final v = widget.visitor;
+    final timeInside = v != null ? v.timeInside : DummyData.sampleTotalTimeOnPremises;
+    final overstay = v?.overstay == true;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Column(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               DummyData.totalTimeOnPremisesLabel,
               style: AppTextStyles.subtitle,
             ),
-            SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.xs),
             Text(
-              DummyData.sampleTotalTimeOnPremises,
-              style: TextStyle(
+              timeInside,
+              style: const TextStyle(
                 color: AppColors.primary,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -457,25 +500,26 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
         ),
         const Spacer(),
 
-        // Overstaying Tag Pill (Neat 1-line format)
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.mediumLarge,
-            vertical: 7,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.warningLight,
-            borderRadius: AppRadius.semiLargeRadius,
-          ),
-          child: const Text(
-            DummyData.overstayNoticeText,
-            style: TextStyle(
-              color: AppColors.warning,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+        // Overstaying Tag Pill (if overstaying)
+        if (overstay)
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.mediumLarge,
+              vertical: 7,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.warningLight,
+              borderRadius: AppRadius.semiLargeRadius,
+            ),
+            child: const Text(
+              DummyData.overstayNoticeText,
+              style: TextStyle(
+                color: AppColors.warning,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -600,15 +644,185 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
+  /// ID Return Buttons (ID returned vs Not returned)
+  Widget _buildIdReturnSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Visitor ID Returned',
+          style: TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.semiMedium),
+        Row(
+          children: [
+            // ID Returned Button (Selected)
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isIdReturned = true;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  decoration: BoxDecoration(
+                    color: _isIdReturned
+                        ? AppColors.primaryLight
+                        : Colors.white,
+                    borderRadius: AppRadius.mediumRadius,
+                    border: Border.all(
+                      color: _isIdReturned
+                          ? AppColors.primary
+                          : AppColors.border,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.check,
+                        color: _isIdReturned
+                            ? AppColors.primary
+                            : AppColors.textDark,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppSpacing.small),
+                      Text(
+                        'ID Returned',
+                        style: TextStyle(
+                          color: _isIdReturned
+                              ? AppColors.primary
+                              : AppColors.textDark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.medium),
+
+            // ID Not Returned Button
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isIdReturned = false;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  decoration: BoxDecoration(
+                    color: !_isIdReturned
+                        ? AppColors.dangerLight
+                        : Colors.white,
+                    borderRadius: AppRadius.mediumRadius,
+                    border: Border.all(
+                      color: !_isIdReturned
+                          ? AppColors.danger
+                          : AppColors.border,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        color: !_isIdReturned
+                            ? AppColors.danger
+                            : AppColors.textDark,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppSpacing.small),
+                      Text(
+                        'ID Not Returned',
+                        style: TextStyle(
+                          color: !_isIdReturned
+                              ? AppColors.danger
+                              : AppColors.textDark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Exit Comment Text Field Section
+  Widget _buildExitCommentSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Exit Comment',
+          style: TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.semiMedium),
+        TextField(
+          controller: _commentController,
+          maxLines: 2,
+          style: AppTextStyles.body,
+          decoration: InputDecoration(
+            hintText: 'Enter exit comment or notes...',
+            hintStyle: const TextStyle(
+              color: AppColors.textGrey,
+              fontSize: 13,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.all(AppSpacing.medium),
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.mediumRadius,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: AppRadius.mediumRadius,
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: AppRadius.mediumRadius,
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Visitor Rating (Optional) Row with 5 Star Buttons
   Widget _buildVisitorRatingRow() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
           DummyData.visitorRatingLabel,
-          style: AppTextStyles.body,
+          style: TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        const SizedBox(width: AppSpacing.regular),
+        const SizedBox(height: AppSpacing.semiMedium),
 
         // 5 Interactive Star Rating Boxes
         Row(
@@ -677,14 +891,71 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
         // Confirm Punch Out
         ElevatedButton.icon(
-          onPressed: () {},
-          icon: const Icon(
-            Icons.logout,
-            color: Colors.white,
-            size: 18,
-          ),
-          label: const Text(
-            DummyData.confirmPunchOutButtonText,
+          onPressed: _isLoading
+              ? null
+              : () async {
+                  setState(() {
+                    _isLoading = true;
+                  });
+
+                  final messenger = ScaffoldMessenger.of(context);
+                  final nav = Navigator.of(context);
+
+                  try {
+                    final visitId = widget.visitor?.id ?? 1;
+                    final body = {
+                      "card_returned": _isCardReturned,
+                      "id_returned": _isIdReturned,
+                      "exit_rating": _selectedRating,
+                      "exit_comment": _commentController.text.trim(),
+                    };
+
+                    await _homeService.checkOutVisitor(
+                      visitId: visitId,
+                      body: body,
+                    );
+
+                    if (!mounted) return;
+
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Visitor checked out successfully'),
+                      ),
+                    );
+
+                    nav.pop(true);
+                  } catch (e) {
+                    if (!mounted) return;
+
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('Checkout failed: $e'),
+                      ),
+                    );
+                  } finally {
+                    if (mounted) {
+                      setState(() {
+                        _isLoading = false;
+                      });
+                    }
+                  }
+                },
+          icon: _isLoading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(
+                  Icons.logout,
+                  color: Colors.white,
+                  size: 18,
+                ),
+          label: Text(
+            _isLoading ? 'Checking out...' : DummyData.confirmPunchOutButtonText,
             style: AppTextStyles.primaryButton,
           ),
           style: ElevatedButton.styleFrom(

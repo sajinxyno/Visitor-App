@@ -28,6 +28,18 @@ class HomeService {
     return response;
   }
 
+  Future<dynamic> checkOutVisitor({
+    required int visitId,
+    required Map<String, dynamic> body,
+  }) async {
+    final response = await _apiService.post(
+      ApiEndpoints.checkOut(visitId),
+      body: body,
+    );
+
+    return response;
+  }
+
   // Get previous visitors
   Future<List<PreviousVisitor>> getPreviousVisitors({
     int page = 1,

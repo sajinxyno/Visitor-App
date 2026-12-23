@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
+import '../models/visitor_visit.dart';
+import 'punch_out_screen.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
@@ -7,7 +9,12 @@ import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
 
 class VisitorDetailsScreen extends StatefulWidget {
-  const VisitorDetailsScreen({super.key});
+  final VisitorVisit? visitor;
+
+  const VisitorDetailsScreen({
+    super.key,
+    this.visitor,
+  });
 
   @override
   State<VisitorDetailsScreen> createState() => _VisitorDetailsScreenState();
@@ -121,6 +128,12 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
   /// Visitor Photo, Name, Company & Overstay Tag (Laid out neatly without overlap)
   Widget _buildVisitorProfileHeader() {
+    final v = widget.visitor;
+    final name = v?.visitorName.isNotEmpty == true ? v!.visitorName : DummyData.sampleFullNameEn;
+    final company = v?.visitorCompany.isNotEmpty == true ? v!.visitorCompany : DummyData.sampleCompany;
+    final overstay = v?.overstay == true;
+    final expectedOut = v?.expectedOutTime;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -143,13 +156,13 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                DummyData.sampleFullNameEn,
+              Text(
+                name,
                 style: AppTextStyles.headerTitle,
               ),
               const SizedBox(height: 3),
-              const Text(
-                DummyData.sampleCompany,
+              Text(
+                company,
                 style: AppTextStyles.subtitle,
               ),
               const SizedBox(height: AppSpacing.small),
@@ -161,13 +174,15 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.warningLight,
+                  color: overstay ? AppColors.warningLight : AppColors.primaryLight,
                   borderRadius: AppRadius.regularRadius,
                 ),
-                child: const Text(
-                  DummyData.sampleOverstayTime,
+                child: Text(
+                  overstay
+                      ? (expectedOut != null ? 'Overstaying · Exp: $expectedOut' : DummyData.sampleOverstayTime)
+                      : (expectedOut != null ? 'Expected out: $expectedOut' : 'Inside'),
                   style: TextStyle(
-                    color: AppColors.warning,
+                    color: overstay ? AppColors.warning : AppColors.primary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -182,14 +197,18 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
   /// 2x2 Grid of QID, Mobile, Visitor type, Past visits
   Widget _buildVisitorInfoGrid() {
+    final v = widget.visitor;
+    final cardNumber = v?.cardNumber.isNotEmpty == true ? v!.cardNumber : '—';
+    final visitorType = v?.visitorType.isNotEmpty == true ? v!.visitorType : DummyData.sampleVisitorType;
+
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: _buildGridItem(
-                label: 'QID',
-                value: '284••••312',
+                label: 'Card / Badge',
+                value: cardNumber,
               ),
             ),
             Expanded(
@@ -206,7 +225,7 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
             Expanded(
               child: _buildGridItem(
                 label: 'Visitor type',
-                value: DummyData.sampleVisitorType,
+                value: visitorType,
               ),
             ),
             Expanded(
@@ -241,6 +260,15 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
   /// Host Info & Call Host Button
   Widget _buildHostSection() {
+    final v = widget.visitor;
+    final hostName = v?.hostName.isNotEmpty == true ? v!.hostName : DummyData.sampleHostName;
+    final hostSub = v != null && v.tenantName.isNotEmpty
+        ? '${v.tenantName} · Floor ${v.floor}'
+        : DummyData.sampleHostSub;
+    final initials = hostName.isNotEmpty
+        ? hostName.split(' ').map((s) => s.isNotEmpty ? s[0] : '').take(2).join().toUpperCase()
+        : DummyData.sampleHostInitials;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,7 +287,7 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
               radius: 18,
               backgroundColor: AppColors.primaryLight,
               child: Text(
-                DummyData.sampleHostInitials,
+                initials,
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 13,
@@ -268,17 +296,17 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.medium),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DummyData.sampleHostName,
+                    hostName,
                     style: AppTextStyles.cardTitle,
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
-                    DummyData.sampleHostSub,
+                    hostSub,
                     style: AppTextStyles.caption,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -316,6 +344,13 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
   /// Top Card: Punched in, Expected out, Time inside, Card + Extend Visit options
   Widget _buildStatsAndExtendCard() {
+    final v = widget.visitor;
+    final punchIn = v?.punchInTime.isNotEmpty == true ? v!.punchInTime : DummyData.samplePunchedInTime;
+    final expectedOut = v?.expectedOutTime ?? DummyData.sampleExpectedOutTime;
+    final timeInside = v != null ? v.timeInside : DummyData.sampleTimeInside;
+    final cardNum = v?.cardNumber.isNotEmpty == true ? v!.cardNumber : DummyData.sampleVisitorCardNumber;
+    final expectedOutColor = v?.overstay == true ? AppColors.warning : AppColors.textDark;
+
     return Container(
       padding: AppSpacing.paddingCard,
       decoration: BoxDecoration(
@@ -332,28 +367,28 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
               Expanded(
                 child: _buildStatItem(
                   label: 'Punched in',
-                  value: DummyData.samplePunchedInTime,
+                  value: punchIn,
                   valueColor: AppColors.textDark,
                 ),
               ),
               Expanded(
                 child: _buildStatItem(
                   label: 'Expected out',
-                  value: DummyData.sampleExpectedOutTime,
-                  valueColor: AppColors.warning,
+                  value: expectedOut,
+                  valueColor: expectedOutColor,
                 ),
               ),
               Expanded(
                 child: _buildStatItem(
                   label: 'Time inside',
-                  value: DummyData.sampleTimeInside,
+                  value: timeInside,
                   valueColor: AppColors.textDark,
                 ),
               ),
               Expanded(
                 child: _buildStatItem(
                   label: 'Card',
-                  value: DummyData.sampleVisitorCardNumber,
+                  value: cardNum,
                   valueColor: AppColors.textDark,
                 ),
               ),
@@ -488,7 +523,28 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
   }
 
   Widget _buildTimelineEventsList() {
-    final events = DummyData.todayTimelineEvents;
+    final v = widget.visitor;
+    final events = v != null
+        ? [
+            TimelineEventItem(
+              time: v.punchInTime,
+              text: 'Punched in on ${v.formattedPunchInDate} · Floor ${v.floor}',
+              type: TimelineEventType.primary,
+            ),
+            if (v.cardNumber.isNotEmpty)
+              TimelineEventItem(
+                time: v.punchInTime,
+                text: 'Card ${v.cardNumber} issued · Floor ${v.floor}',
+                type: TimelineEventType.primary,
+              ),
+            if (v.overstay)
+              const TimelineEventItem(
+                time: '—',
+                text: 'Expected out time passed',
+                type: TimelineEventType.warning,
+              ),
+          ]
+        : DummyData.todayTimelineEvents;
 
     return Column(
       children: List.generate(events.length, (index) {
@@ -589,7 +645,21 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
         // Punch out
         ElevatedButton(
-          onPressed: () {},
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PunchOutScreen(visitor: widget.visitor),
+              ),
+            );
+
+            if (!mounted) return;
+
+            if (result == true) {
+              nav.pop(true);
+            }
+          },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.navy,
             elevation: 0,

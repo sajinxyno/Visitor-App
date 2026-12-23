@@ -21,4 +21,8 @@ class ApiEndpoints {
   static const String walkInPunchIn =
       '/api/v1/reception/walk-ins';
 
+
+  static String checkOut(int visitId) =>
+      '/api/v1/reception/visits/$visitId/check-out';
+
 }

@@ -1,30 +1,38 @@
 import 'package:flutter/material.dart';
-import '../models/visitor.dart';
+import '../models/visitor_visit.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_text_styles.dart';
 
 class VisitorTile extends StatelessWidget {
-  final Visitor visitor;
+  final VisitorVisit visitor;
+  final VoidCallback? onTap;
 
-  const VisitorTile({super.key, required this.visitor});
+  const VisitorTile({
+    super.key,
+    required this.visitor,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.medium,
-        horizontal: AppSpacing.regular,
-      ),
-      child: Row(
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadius.smallRadius,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.medium,
+          horizontal: AppSpacing.regular,
+        ),
+        child: Row(
         children: [
           // Initials Avatar
           CircleAvatar(
             radius: AppSpacing.large,
             backgroundColor: AppColors.primaryLight,
             child: Text(
-              visitor.initials,
+              visitor.visitorName,
               style: AppTextStyles.link,
             ),
           ),
@@ -36,12 +44,12 @@ class VisitorTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  visitor.name,
+                  visitor.visitorName,
                   style: AppTextStyles.cardTitle,
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${visitor.company} · ${visitor.hostName} · ${visitor.floor}',
+                  '${visitor.visitorCompany} · ${visitor.hostName} · ${visitor.floor}',
                   style: AppTextStyles.caption,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -62,15 +70,15 @@ class VisitorTile extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: visitor.isOverstay
+                  color: visitor.overstay
                       ? AppColors.warningLight
                       : AppColors.primaryLight,
                   borderRadius: AppRadius.regularRadius,
                 ),
                 child: Text(
-                  visitor.duration,
+                  visitor.expectedOutTime ?? 'Inside',
                   style: TextStyle(
-                    color: visitor.isOverstay
+                    color: visitor.overstay
                         ? AppColors.warning
                         : AppColors.primary,
                     fontSize: 11,
@@ -82,12 +90,13 @@ class VisitorTile extends StatelessWidget {
 
               // Check-in Time & Badge Number
               Text(
-                'In ${visitor.checkInTime} · ${visitor.badgeNumber}',
+                'In ${visitor.punchInTime} · ${visitor.cardNumber}',
                 style: AppTextStyles.smallCaption,
               ),
             ],
           ),
         ],
+        ),
       ),
     );
   }
