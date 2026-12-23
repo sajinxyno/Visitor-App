@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../models/visitor_visit.dart';
@@ -22,11 +23,16 @@ class PunchOutScreen extends StatefulWidget {
 
 class _PunchOutScreenState extends State<PunchOutScreen> {
   final HomeService _homeService = HomeService();
+
   late final TextEditingController _searchController;
   late final TextEditingController _commentController;
+
+  final ScrollController _detailsScrollController = ScrollController();
+
   bool _isCardReturned = true;
   bool _isIdReturned = true;
-  int _selectedRating = 4; // 4 stars selected out of 5
+  int _selectedRating = 4;
+  String? _selectedWatchlistLevel;
   bool _isLoading = false;
 
   @override
@@ -40,6 +46,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   void dispose() {
     _searchController.dispose();
     _commentController.dispose();
+    _detailsScrollController.dispose();
     super.dispose();
   }
 
@@ -61,29 +68,22 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             },
           ),
 
-          // Main Content Layout Area
+          // Main Content Layout
           Expanded(
             child: Padding(
               padding: AppSpacing.paddingScreen,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Left Column: Reader Card & Quick Scan / Search
+                  // Left Column
                   SizedBox(
                     width: 360,
                     child: Column(
                       children: [
-                        // Tap Access Card Reader Panel
-                       Expanded(child: _buildCardReaderPanel()),
-
+                        Expanded(child: _buildCardReaderPanel()),
                         const SizedBox(height: AppSpacing.mediumLarge),
-
-                        // Scan QID & Scan Badge Buttons
                         _buildQuickScanButtons(),
-
                         const SizedBox(height: AppSpacing.mediumLarge),
-
-                        // Search Input Box
                         _buildSearchInputBox(),
                       ],
                     ),
@@ -91,7 +91,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
                   const SizedBox(width: AppSpacing.large),
 
-                  // Right Column: Detected Visitor Details & Punch Out Options
+                  // Right Column
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
@@ -99,57 +99,68 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                         borderRadius: AppRadius.largeRadius,
                         border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
+                      padding: const EdgeInsets.all(
+                        AppSpacing.extraLarge,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Scrollable Visitor Details
                           Expanded(
-                            child: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Detected Visitor Profile Header
-                                  _buildDetectedVisitorHeader(),
+                            child: Scrollbar(
+                              controller: _detailsScrollController,
+                              thumbVisibility: true,
+                              child: SingleChildScrollView(
+                                controller: _detailsScrollController,
+                                child: Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    _buildDetectedVisitorHeader(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  const SizedBox(height: AppSpacing.large),
+                                    _buildVisitSummaryRow(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  // Summary Columns (Met with, Punch in, Punch out)
-                                  _buildVisitSummaryRow(),
+                                    _buildTimeOnPremisesRow(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  const SizedBox(height: AppSpacing.large),
+                                    _buildCardReturnSection(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  // Total Time on Premises & Overstay Banner
-                                  _buildTimeOnPremisesRow(),
+                                    _buildIdReturnSection(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  const SizedBox(height: AppSpacing.large),
+                                    _buildVisitorRatingRow(),
+                                    const SizedBox(
+                                      height: AppSpacing.large,
+                                    ),
 
-                                  // Access Card Return Options
-                                  _buildCardReturnSection(),
-
-                                  const SizedBox(height: AppSpacing.large),
-
-                                  // ID Return Options
-                                  _buildIdReturnSection(),
-
-                                  const SizedBox(height: AppSpacing.large),
-
-                                  // Visitor Rating (Optional)
-                                  _buildVisitorRatingRow(),
-
-                                  const SizedBox(height: AppSpacing.large),
-
-                                  // Exit Comment Field
-                                  _buildExitCommentSection(),
-                                ],
+                                    _buildExitCommentSection(),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: AppSpacing.regular),
-                          const Divider(color: AppColors.border, height: 1),
-                          const SizedBox(height: AppSpacing.regular),
+                          // Fixed Bottom Action Buttons
+                          const SizedBox(height: AppSpacing.medium),
+                          const Divider(
+                            color: AppColors.border,
+                            height: 1,
+                          ),
+                          const SizedBox(height: AppSpacing.medium),
 
-                          // Bottom Action Buttons (Cancel & Confirm Punch Out)
                           _buildBottomActionButtons(context),
                         ],
                       ),
@@ -168,7 +179,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   // LEFT COLUMN WIDGETS
   // ---------------------------------------------------------------------------
 
-  /// Dark Navy Tap Access Card Panel with concentric circles
   Widget _buildCardReaderPanel() {
     return Container(
       width: double.infinity,
@@ -182,7 +192,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
         children: [
           const Spacer(),
 
-          // Concentric Circles Graphic with Contactless Icon
           Container(
             width: 120,
             height: 120,
@@ -209,7 +218,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
           const SizedBox(height: AppSpacing.extraLarge),
 
-          // Instructions
           const Text(
             DummyData.tapAccessCardTitle,
             textAlign: TextAlign.center,
@@ -236,7 +244,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Scan QID & Scan Badge QR Buttons Row
   Widget _buildQuickScanButtons() {
     return Row(
       children: [
@@ -254,11 +261,16 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.border, width: 1.5),
+              side: const BorderSide(
+                color: AppColors.border,
+                width: 1.5,
+              ),
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadius.mediumRadius,
               ),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.medium,
+              ),
             ),
           ),
         ),
@@ -277,11 +289,16 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.border, width: 1.5),
+              side: const BorderSide(
+                color: AppColors.border,
+                width: 1.5,
+              ),
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadius.mediumRadius,
               ),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.medium,
+              ),
             ),
           ),
         ),
@@ -289,7 +306,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Search Input Box
   Widget _buildSearchInputBox() {
     return Container(
       height: 46,
@@ -312,7 +328,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             color: AppColors.textGrey,
             size: 20,
           ),
-          contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.medium),
+          contentPadding: EdgeInsets.symmetric(
+            vertical: AppSpacing.medium,
+          ),
           border: InputBorder.none,
           isDense: true,
         ),
@@ -324,15 +342,32 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   // RIGHT COLUMN WIDGETS
   // ---------------------------------------------------------------------------
 
-  /// Visitor Avatar, Name & Card Detected Pill Tag
   Widget _buildDetectedVisitorHeader() {
     final v = widget.visitor;
-    final name = v?.visitorName.isNotEmpty == true ? v!.visitorName : DummyData.sampleFullNameEn;
-    final company = v?.visitorCompany.isNotEmpty == true ? v!.visitorCompany : 'Qatar Logistics';
-    final cardNo = v?.cardNumber.isNotEmpty == true ? v!.cardNumber : '284••••312';
-    final purpose = v?.purpose.isNotEmpty == true ? v!.purpose : 'Business meeting';
+
+    final name = v?.visitorName.isNotEmpty == true
+        ? v!.visitorName
+        : DummyData.sampleFullNameEn;
+
+    final company = v?.visitorCompany.isNotEmpty == true
+        ? v!.visitorCompany
+        : 'Qatar Logistics';
+
+    final cardNo = v?.cardNumber.isNotEmpty == true
+        ? v!.cardNumber
+        : '284••••312';
+
+    final purpose = v?.purpose.isNotEmpty == true
+        ? v!.purpose
+        : 'Business meeting';
+
     final initials = v?.visitorName.isNotEmpty == true
-        ? v!.visitorName.split(' ').map((s) => s.isNotEmpty ? s[0] : '').take(2).join().toUpperCase()
+        ? v!.visitorName
+        .split(' ')
+        .map((s) => s.isNotEmpty ? s[0] : '')
+        .take(2)
+        .join()
+        .toUpperCase()
         : 'AK';
 
     return Row(
@@ -367,8 +402,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           ),
         ),
         const SizedBox(width: AppSpacing.medium),
-
-        // Detected Card Tag Pill
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.mediumLarge,
@@ -391,17 +424,23 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// 3 Summary Boxes (Met with, Punch in, Punch out)
   Widget _buildVisitSummaryRow() {
     final v = widget.visitor;
-    final hostName = v?.hostName.isNotEmpty == true ? v!.hostName : DummyData.sampleHostName;
+
+    final hostName = v?.hostName.isNotEmpty == true
+        ? v!.hostName
+        : DummyData.sampleHostName;
+
     final tenantFloor = v != null && v.tenantName.isNotEmpty
         ? '${v.tenantName} · Floor ${v.floor}'
         : 'Al Noor Legal · Floor 12';
-    final punchInTime = v?.punchInTime.isNotEmpty == true ? v!.punchInTime : DummyData.samplePunchedInTime;
+
+    final punchInTime = v?.punchInTime.isNotEmpty == true
+        ? v!.punchInTime
+        : DummyData.samplePunchedInTime;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.regular),
+      padding: const EdgeInsets.all(AppSpacing.medium),
       decoration: BoxDecoration(
         color: AppColors.surfaceSubtle,
         borderRadius: AppRadius.regularRadius,
@@ -416,10 +455,16 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               subtitle: tenantFloor,
             ),
           ),
-          Container(height: 36, width: 1, color: AppColors.border),
+          Container(
+            height: 36,
+            width: 1,
+            color: AppColors.border,
+          ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.regular),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.medium,
+              ),
               child: _buildSummaryColumn(
                 label: 'Punch in',
                 title: punchInTime,
@@ -427,10 +472,16 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               ),
             ),
           ),
-          Container(height: 36, width: 1, color: AppColors.border),
+          Container(
+            height: 36,
+            width: 1,
+            color: AppColors.border,
+          ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.regular),
+              padding: const EdgeInsets.only(
+                left: AppSpacing.medium,
+              ),
               child: _buildSummaryColumn(
                 label: 'Punch out',
                 title: DummyData.punchOutHeaderTime,
@@ -471,10 +522,13 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Total Time on Premises & Overstay Pill (Neatly laid out on 1 line)
   Widget _buildTimeOnPremisesRow() {
     final v = widget.visitor;
-    final timeInside = v != null ? v.timeInside : DummyData.sampleTotalTimeOnPremises;
+
+    final timeInside = v != null
+        ? v.timeInside
+        : DummyData.sampleTotalTimeOnPremises;
+
     final overstay = v?.overstay == true;
 
     return Row(
@@ -499,8 +553,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           ],
         ),
         const Spacer(),
-
-        // Overstaying Tag Pill (if overstaying)
         if (overstay)
           Container(
             padding: const EdgeInsets.symmetric(
@@ -524,7 +576,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Access Card Return Buttons (Card returned vs Not returned / lost)
   Widget _buildCardReturnSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -540,7 +591,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
         const SizedBox(height: AppSpacing.semiMedium),
         Row(
           children: [
-            // Card Returned Button (Selected)
             Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -549,7 +599,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.medium,
+                  ),
                   decoration: BoxDecoration(
                     color: _isCardReturned
                         ? AppColors.primaryLight
@@ -589,8 +641,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.medium),
-
-            // Not Returned / Lost Button
             Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -599,7 +649,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.medium,
+                  ),
                   decoration: BoxDecoration(
                     color: !_isCardReturned
                         ? AppColors.dangerLight
@@ -644,7 +696,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// ID Return Buttons (ID returned vs Not returned)
   Widget _buildIdReturnSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -660,7 +711,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
         const SizedBox(height: AppSpacing.semiMedium),
         Row(
           children: [
-            // ID Returned Button (Selected)
             Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -669,7 +719,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.medium,
+                  ),
                   decoration: BoxDecoration(
                     color: _isIdReturned
                         ? AppColors.primaryLight
@@ -709,8 +761,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.medium),
-
-            // ID Not Returned Button
             Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -719,7 +769,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   });
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.medium,
+                  ),
                   decoration: BoxDecoration(
                     color: !_isIdReturned
                         ? AppColors.dangerLight
@@ -764,7 +816,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Exit Comment Text Field Section
   Widget _buildExitCommentSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -790,18 +841,28 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.all(AppSpacing.medium),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.medium,
+              vertical: AppSpacing.small,
+            ),
             border: OutlineInputBorder(
               borderRadius: AppRadius.mediumRadius,
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: const BorderSide(
+                color: AppColors.border,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: AppRadius.mediumRadius,
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: const BorderSide(
+                color: AppColors.border,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: AppRadius.mediumRadius,
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
             ),
           ),
         ),
@@ -809,7 +870,10 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Visitor Rating (Optional) Row with 5 Star Buttons
+  // ---------------------------------------------------------------------------
+  // VISITOR RATING
+  // ---------------------------------------------------------------------------
+
   Widget _buildVisitorRatingRow() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -824,7 +888,6 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
         ),
         const SizedBox(height: AppSpacing.semiMedium),
 
-        // 5 Interactive Star Rating Boxes
         Row(
           children: List.generate(5, (index) {
             final starNumber = index + 1;
@@ -834,12 +897,18 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               onTap: () {
                 setState(() {
                   _selectedRating = starNumber;
+
+                  if (_selectedRating > 3) {
+                    _selectedWatchlistLevel = null;
+                  }
                 });
               },
               child: Container(
                 width: 36,
                 height: 36,
-                margin: const EdgeInsets.only(right: AppSpacing.small),
+                margin: const EdgeInsets.only(
+                  right: AppSpacing.small,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: AppRadius.smallRadius,
@@ -848,7 +917,9 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                 alignment: Alignment.center,
                 child: Icon(
                   isFilled ? Icons.star : Icons.star_border,
-                  color: isFilled ? AppColors.warningAmber : AppColors.border,
+                  color: isFilled
+                      ? AppColors.warningAmber
+                      : AppColors.border,
                   size: 20,
                 ),
               ),
@@ -859,11 +930,120 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     );
   }
 
-  /// Bottom Action Buttons Row (Cancel & Confirm Punch Out)
+  // ---------------------------------------------------------------------------
+  // WATCHLIST
+  // ---------------------------------------------------------------------------
+
+  void _showWatchlistDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Add to Watchlist'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(
+                title: const Text('Deny Entry'),
+                value: 'deny_entry',
+                groupValue: _selectedWatchlistLevel,
+                onChanged: (value) {
+                  setState(() {
+                    _selectedWatchlistLevel = value;
+                  });
+                  Navigator.pop(dialogContext);
+                },
+              ),
+              RadioListTile<String>(
+                title: const Text('Supervisor Check'),
+                value: 'supervisor_check',
+                groupValue: _selectedWatchlistLevel,
+                onChanged: (value) {
+                  setState(() {
+                    _selectedWatchlistLevel = value;
+                  });
+                  Navigator.pop(dialogContext);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _submitWatchlist() async {
+    if (_selectedWatchlistLevel == null || _selectedRating > 3) {
+      return;
+    }
+
+    final visitId = widget.visitor?.id;
+
+    if (visitId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Visit ID is missing'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final body = {
+        'level': _selectedWatchlistLevel,
+        'exit_rating': _selectedRating,
+        'exit_comment': _commentController.text.trim(),
+        'expires_on': null,
+      };
+
+      await _homeService.addToWatchlist(
+        visitId: visitId,
+        body: body,
+      );
+
+      if (!mounted) return;
+
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Visitor added to watchlist successfully'),
+        ),
+      );
+
+      setState(() {
+        _selectedWatchlistLevel = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Failed to add visitor to watchlist: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // BOTTOM ACTION BUTTONS
+  // ---------------------------------------------------------------------------
+
   Widget _buildBottomActionButtons(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
+        // Cancel
         OutlinedButton(
           onPressed: () {
             if (Navigator.canPop(context)) {
@@ -872,7 +1052,10 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           },
           style: OutlinedButton.styleFrom(
             backgroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.border, width: 1.5),
+            side: const BorderSide(
+              color: AppColors.border,
+              width: 1.5,
+            ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.mediumRadius,
             ),
@@ -889,73 +1072,117 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
         const SizedBox(width: AppSpacing.medium),
 
+        // Add to Watchlist
+        ElevatedButton.icon(
+          onPressed: _isLoading || _selectedRating > 3
+              ? null
+              : _selectedWatchlistLevel == null
+              ? _showWatchlistDialog
+              : _submitWatchlist,
+          icon: const Icon(
+            Icons.playlist_add,
+            size: 18,
+          ),
+          label: const Text('Add to Watchlist'),
+          style: ElevatedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: AppColors.danger,
+            disabledForegroundColor: AppColors.textGrey,
+            disabledBackgroundColor: AppColors.surfaceSubtle,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.mediumLarge,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.mediumRadius,
+            ),
+          ),
+        ),
+
+        const SizedBox(width: AppSpacing.medium),
+
         // Confirm Punch Out
         ElevatedButton.icon(
           onPressed: _isLoading
               ? null
               : () async {
-                  setState(() {
-                    _isLoading = true;
-                  });
+            final visitId = widget.visitor?.id;
 
-                  final messenger = ScaffoldMessenger.of(context);
-                  final nav = Navigator.of(context);
+            if (visitId == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Visit ID is missing'),
+                ),
+              );
+              return;
+            }
 
-                  try {
-                    final visitId = widget.visitor?.id ?? 1;
-                    final body = {
-                      "card_returned": _isCardReturned,
-                      "id_returned": _isIdReturned,
-                      "exit_rating": _selectedRating,
-                      "exit_comment": _commentController.text.trim(),
-                    };
+            setState(() {
+              _isLoading = true;
+            });
 
-                    await _homeService.checkOutVisitor(
-                      visitId: visitId,
-                      body: body,
-                    );
+            final messenger = ScaffoldMessenger.of(context);
+            final nav = Navigator.of(context);
 
-                    if (!mounted) return;
+            try {
+              final body = {
+                "card_returned": _isCardReturned,
+                "id_returned": _isIdReturned,
+                "exit_rating": _selectedRating,
+                "exit_comment": _commentController.text.trim(),
+              };
 
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Visitor checked out successfully'),
-                      ),
-                    );
+              await _homeService.checkOutVisitor(
+                visitId: visitId,
+                body: body,
+              );
 
-                    nav.pop(true);
-                  } catch (e) {
-                    if (!mounted) return;
+              if (!mounted) return;
 
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text('Checkout failed: $e'),
-                      ),
-                    );
-                  } finally {
-                    if (mounted) {
-                      setState(() {
-                        _isLoading = false;
-                      });
-                    }
-                  }
-                },
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Visitor checked out successfully',
+                  ),
+                ),
+              );
+
+              nav.pop(true);
+            } catch (e) {
+              if (!mounted) return;
+
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text('Checkout failed: $e'),
+                ),
+              );
+            } finally {
+              if (mounted) {
+                setState(() {
+                  _isLoading = false;
+                });
+              }
+            }
+          },
           icon: _isLoading
               ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
               : const Icon(
-                  Icons.logout,
-                  color: Colors.white,
-                  size: 18,
-                ),
+            Icons.logout,
+            color: Colors.white,
+            size: 18,
+          ),
           label: Text(
-            _isLoading ? 'Checking out...' : DummyData.confirmPunchOutButtonText,
+            _isLoading
+                ? 'Checking out...'
+                : DummyData.confirmPunchOutButtonText,
             style: AppTextStyles.primaryButton,
           ),
           style: ElevatedButton.styleFrom(

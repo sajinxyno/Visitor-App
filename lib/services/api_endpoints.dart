@@ -25,4 +25,7 @@ class ApiEndpoints {
   static String checkOut(int visitId) =>
       '/api/v1/reception/visits/$visitId/check-out';
 
+  static String watchlist(int visitId) =>
+      '/api/v1/reception/visits/$visitId/watchlist';
+
 }
