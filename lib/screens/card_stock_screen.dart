@@ -57,124 +57,149 @@ class _CardStockScreenState extends State<CardStockScreen> {
 
           // Main Body Layout
           Expanded(
-            child: Padding(
-              padding: AppSpacing.paddingScreen,
-              child: Column(
-                children: [
-                  // Top Row: 4 Metric Cards
-                  _buildMetricCardsRow(),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final rightWidth = isSmall ? 280.0 : 340.0;
+                final gap = isSmall ? AppSpacing.medium : AppSpacing.large;
 
-                  const SizedBox(height: AppSpacing.large),
+                return Padding(
+                  padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                  child: Column(
+                    children: [
+                      // Top Row: 4 Metric Cards
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildMetricCardsRow(),
+                          ],
+                        ),
+                      ),
 
-                  // Lower Section: Table Card (Left) & Quick Actions (Right)
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Column Card: Table & Filter Pills
-                        Expanded(
-                          flex: 70,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: AppRadius.largeRadius,
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            padding: const EdgeInsets.all(AppSpacing.large),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Filter Pills Row
-                                _buildFilterPillsRow(),
+                      SizedBox(height: gap),
 
-                                const SizedBox(height: AppSpacing.regular),
-
-                                // Table Header Row
-                                _buildTableHeaderRow(),
-
-                                const SizedBox(height: AppSpacing.semiMedium),
-                                const Divider(
-                                  color: AppColors.border,
-                                  height: 1,
+                      // Lower Section: Table Card (Left) & Quick Actions (Right)
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Left Column Card: Table & Filter Pills
+                            Expanded(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius: AppRadius.largeRadius,
+                                  border: Border.all(color: AppColors.border),
                                 ),
-                                const SizedBox(height: AppSpacing.semiMedium),
+                                padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Filter Pills Row
+                                    _buildFilterPillsRow(),
 
-                                // Scrollable Table List with Always-Visible Thin Scrollbar
-                                Expanded(
-                                  child: Scrollbar(
-                                    controller: _tableScrollController,
-                                    thumbVisibility: true,
-                                    thickness: 4,
-                                    radius: const Radius.circular(2),
-                                    child: ListView.separated(
-                                      controller: _tableScrollController,
-                                      physics:
-                                          const AlwaysScrollableScrollPhysics(),
-                                      padding:
-                                          const EdgeInsets.only(right: AppSpacing.medium),
-                                      itemCount: DummyData.cardStockItems.length,
-                                      separatorBuilder: (context, index) =>
-                                          const Divider(
-                                        color: AppColors.neutralLight,
-                                        height: 1,
+                                    const SizedBox(height: AppSpacing.regular),
+
+                                    // Horizontally Scrollable Table Header & List
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: SizedBox(
+                                          width: 580,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              // Table Header Row
+                                              _buildTableHeaderRow(),
+
+                                              const SizedBox(height: AppSpacing.semiMedium),
+                                              const Divider(
+                                                color: AppColors.border,
+                                                height: 1,
+                                              ),
+                                              const SizedBox(height: AppSpacing.semiMedium),
+
+                                              // Scrollable Table List
+                                              Expanded(
+                                                child: Scrollbar(
+                                                  controller: _tableScrollController,
+                                                  thumbVisibility: true,
+                                                  thickness: 4,
+                                                  radius: const Radius.circular(2),
+                                                  child: ListView.separated(
+                                                    controller: _tableScrollController,
+                                                    physics: const AlwaysScrollableScrollPhysics(),
+                                                    padding: const EdgeInsets.only(right: AppSpacing.medium),
+                                                    itemCount: DummyData.cardStockItems.length,
+                                                    separatorBuilder: (context, index) => const Divider(
+                                                      color: AppColors.neutralLight,
+                                                      height: 1,
+                                                    ),
+                                                    itemBuilder: (context, index) {
+                                                      return _buildTableRow(
+                                                        DummyData.cardStockItems[index],
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                      itemBuilder: (context, index) {
-                                        return _buildTableRow(
-                                          DummyData.cardStockItems[index],
-                                        );
-                                      },
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+
+                            SizedBox(width: gap),
+
+                            // Right Column: Card Look Up Reader & Action Buttons
+                            SizedBox(
+                              width: rightWidth,
+                              child: Column(
+                                children: [
+                                  // Dark Navy Card Reader Card
+                                  _buildCardReaderCard(),
+
+                                  const SizedBox(height: AppSpacing.mediumLarge),
+
+                                  // 4 Quick Action Buttons
+                                  _buildActionButton(
+                                    icon: Icons.add,
+                                    iconColor: AppColors.primary,
+                                    label: 'Add card to stock',
+                                  ),
+                                  const SizedBox(height: AppSpacing.semiMedium),
+                                  _buildActionButton(
+                                    icon: Icons.error_outline,
+                                    iconColor: AppColors.warning,
+                                    label: 'Mark lost or damaged',
+                                  ),
+                                  const SizedBox(height: AppSpacing.semiMedium),
+                                  _buildActionButton(
+                                    icon: Icons.sync,
+                                    iconColor: AppColors.primary,
+                                    label: 'Move cards to another desk',
+                                  ),
+                                  const SizedBox(height: AppSpacing.semiMedium),
+                                  _buildActionButton(
+                                    icon: Icons.credit_card_outlined,
+                                    iconColor: AppColors.primary,
+                                    label: 'Request more cards',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-
-                        const SizedBox(width: AppSpacing.large),
-
-                        // Right Column: Card Look Up Reader & Action Buttons
-                        SizedBox(
-                          width: 340,
-                          child: Column(
-                            children: [
-                              // Dark Navy Card Reader Card
-                              _buildCardReaderCard(),
-
-                              const SizedBox(height: AppSpacing.mediumLarge),
-
-                              // 4 Quick Action Buttons
-                              _buildActionButton(
-                                icon: Icons.add,
-                                iconColor: AppColors.primary,
-                                label: 'Add card to stock',
-                              ),
-                              const SizedBox(height: AppSpacing.semiMedium),
-                              _buildActionButton(
-                                icon: Icons.error_outline,
-                                iconColor: AppColors.warning,
-                                label: 'Mark lost or damaged',
-                              ),
-                              const SizedBox(height: AppSpacing.semiMedium),
-                              _buildActionButton(
-                                icon: Icons.sync,
-                                iconColor: AppColors.primary,
-                                label: 'Move cards to another desk',
-                              ),
-                              const SizedBox(height: AppSpacing.semiMedium),
-                              _buildActionButton(
-                                icon: Icons.credit_card_outlined,
-                                iconColor: AppColors.primary,
-                                label: 'Request more cards',
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],

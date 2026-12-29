@@ -19,8 +19,8 @@ import 'scan_invite_screen.dart';
 import 'visit_details_screen.dart';
 import 'visitor_details_screen.dart';
 import 'visitor_history_screen.dart';
-import 'watchlist_stop_screen.dart';
 import 'watchlist_details.dart';
+import 'inside_visitors_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -183,199 +183,221 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // Main Body Content
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Left Column: Punch Cards & 4 Quick Actions
-                  Expanded(
-                    flex: 44,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Punch In Card
-                        Expanded(
-                          child: PunchCard(
-                            title: 'Punch In',
-                            subtitle: 'Find an invitation or register a walk-in',
-                            icon: Icons.login_rounded,
-                            backgroundColor: AppColors.primary,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const VisitDetailsScreen(),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final screenPadding = isSmall ? 12.0 : 20.0;
+                final gap = isSmall ? 12.0 : 20.0;
 
-                        // Punch Out Card
-                        Expanded(
-                          child: PunchCard(
-                            title: 'Punch Out',
-                            subtitle: 'Find a visitor by name or access card',
-                            icon: Icons.logout_rounded,
-                            backgroundColor: AppColors.navy,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const PunchOutScreen(),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // 4 Quick Action Buttons Row
-                        Row(
+                return Padding(
+                  padding: EdgeInsets.all(screenPadding),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left Column: Punch Cards & 4 Quick Actions
+                      Expanded(
+                        flex: 44,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Punch In Card
                             Expanded(
-                              child: QuickActionButton(
-                                icon: Icons.grid_view_outlined,
-                                label: 'Scan invite QR',
+                              child: PunchCard(
+                                title: 'Punch In',
+                                subtitle: 'Find an invitation or register a walk-in',
+                                icon: Icons.login_rounded,
+                                backgroundColor: AppColors.primary,
                                 onTap: () {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const ScanInviteScreen(),
+                                      builder: (context) => const VisitDetailsScreen(),
                                     ),
                                   );
                                 },
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(height: isSmall ? 10 : 16),
+
+                            // Punch Out Card
                             Expanded(
-                              child: QuickActionButton(
-                                icon: Icons.shield_outlined,
-                                label: 'Watchlist',
-                                onTap: () {
-                                  Navigator.push(
+                              child: PunchCard(
+                                title: 'Punch Out',
+                                subtitle: 'Find a visitor by name or access card',
+                                icon: Icons.logout_rounded,
+                                backgroundColor: AppColors.navy,
+                                onTap: () async {
+                                  final visitors = (
+                                      _homeData?.insideVisitors.isNotEmpty == true
+                                  )
+                                      ? _homeData!.insideVisitors
+                                      : DummyData.defaultInsideVisitors;
+
+                                  final result = await Navigator.push<bool>(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const WatchlistDetailsScreen(),
+                                      builder: (context) => InsideVisitorsScreen(
+                                        visitors: visitors,
+                                      ),
                                     ),
                                   );
+
+                                  if (!mounted) return;
+
+                                  if (result == true) {
+                                    await _fetchHomeData();
+                                  }
                                 },
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: QuickActionButton(
-                                icon: Icons.person_add_outlined,
-                                label: 'Group check-in',
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const GroupCheckinScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: QuickActionButton(
-                                icon: Icons.credit_card_outlined,
-                                label: 'Card stock',
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const CardStockScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
+                            SizedBox(height: isSmall ? 10 : 16),
+
+                            // 4 Quick Action Buttons Row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: QuickActionButton(
+                                    icon: Icons.grid_view_outlined,
+                                    label: 'Scan invite QR',
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const ScanInviteScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                SizedBox(width: isSmall ? 4 : 8),
+                                Expanded(
+                                  child: QuickActionButton(
+                                    icon: Icons.shield_outlined,
+                                    label: 'Watchlist',
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const WatchlistDetailsScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                SizedBox(width: isSmall ? 4 : 8),
+                                Expanded(
+                                  child: QuickActionButton(
+                                    icon: Icons.person_add_outlined,
+                                    label: 'Group check-in',
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const GroupCheckinScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                SizedBox(width: isSmall ? 4 : 8),
+                                Expanded(
+                                  child: QuickActionButton(
+                                    icon: Icons.credit_card_outlined,
+                                    label: 'Card stock',
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const CardStockScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 24),
-
-                  // Right Column: Dashboard Stats, Segmented Tabs, Search & Visitor Data Table
-                  Expanded(
-                    flex: 56,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Stats Panel Header
-                          StatPanel(
-                            insideNow: stats.insideNow,
-                            cardsAtDesk: stats.cardsAtDesk,
-                            overstays: stats.overstays,
-                          ),
-                          const SizedBox(height: 20),
 
-                          // Tabs & Search Bar Row
-                          Row(
+                      SizedBox(width: gap),
+
+                      // Right Column: Dashboard Stats, Segmented Tabs, Search & Visitor Data Table
+                      Expanded(
+                        flex: 56,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(isSmall ? 12.0 : 20.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Capsule Tab Bar
-                              Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  children: [
-                                    _buildTabButton(
-                                      index: 0,
-                                      label: 'Inside (${stats.insideNow})',
-                                    ),
-                                    _buildTabButton(
-                                      index: 1,
-                                      label: 'Expected (${stats.expected})',
-                                    ),
-                                    _buildTabButton(
-                                      index: 2,
-                                      label: 'Upcoming',
-                                    ),
-                                    _buildTabButton(
-                                      index: 3,
-                                      label: 'Previous visitors',
-                                    ),
-                                    if (_selectedTabIndex == 3)
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          IconButton(
-                                            onPressed: _selectPreviousVisitorDate,
-                                            icon: const Icon(Icons.calendar_month, size: 18),
-                                            tooltip: 'Filter by date',
-                                          ),
-                                          if (_selectedPreviousVisitorDate != null)
-                                            IconButton(
-                                              onPressed: () {
-                                                setState(() {
-                                                  _selectedPreviousVisitorDate = null;
-                                                });
-                                              },
-                                              icon: const Icon(Icons.close, size: 16),
-                                              tooltip: 'Clear date filter',
-                                            ),
-                                        ],
-                                      ),
-                                  ],
-                                ),
+                              // Stats Panel Header
+                              StatPanel(
+                                insideNow: stats.insideNow,
+                                cardsAtDesk: stats.cardsAtDesk,
+                                overstays: stats.overstays,
                               ),
-                              const SizedBox(width: 16),
+                              SizedBox(height: isSmall ? 12 : 20),
+
+                              // Tabs & Search Bar Row (Scrollable or flexible tab bar)
+                              Row(
+                                children: [
+                                  // Capsule Tab Bar
+                                  Flexible(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF1F5F9),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildTabButton(
+                                              index: 0,
+                                              label: 'Inside (${stats.insideNow})',
+                                            ),
+                                            _buildTabButton(
+                                              index: 1,
+                                              label: 'Expected (${stats.expected})',
+                                            ),
+                                            _buildTabButton(
+                                              index: 2,
+                                              label: 'Upcoming',
+                                            ),
+                                            _buildTabButton(
+                                              index: 3,
+                                              label: 'Previous visitors',
+                                            ),
+                                            if (_selectedTabIndex == 3) ...[
+                                              IconButton(
+                                                onPressed: _selectPreviousVisitorDate,
+                                                icon: const Icon(Icons.calendar_month, size: 18),
+                                                tooltip: 'Filter by date',
+                                              ),
+                                              if (_selectedPreviousVisitorDate != null)
+                                                IconButton(
+                                                  onPressed: () {
+                                                    setState(() {
+                                                      _selectedPreviousVisitorDate = null;
+                                                    });
+                                                  },
+                                                  icon: const Icon(Icons.close, size: 16),
+                                                  tooltip: 'Clear date filter',
+                                                ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
 
                               // Search Bar Field
                               Expanded(
@@ -461,8 +483,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );

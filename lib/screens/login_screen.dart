@@ -97,89 +97,100 @@ class _LoginScreenState extends State<LoginScreen> {
             flex: 44,
             child: Container(
               color: AppColors.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Logo & Header
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: AppRadius.mediumRadius,
-                        ),
-                        child: const Icon(
-                          Icons.article_outlined,
-                          color: Colors.white,
-                          size: 24,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Column(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+              child: SafeArea(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Logo & Header
+                          Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  borderRadius: AppRadius.mediumRadius,
+                                ),
+                                child: const Icon(
+                                  Icons.article_outlined,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    DummyData.portalTitle,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    DummyData.buildingName,
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.7),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          const SizedBox(height: 24),
+
+                          // Hero Text
                           const Text(
-                            DummyData.portalTitle,
+                            DummyData.appTitle,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: 30,
                               fontWeight: FontWeight.bold,
+                              height: 1.15,
                             ),
                           ),
+                          const SizedBox(height: AppSpacing.medium),
                           Text(
-                            DummyData.buildingName,
+                            DummyData.appDescription,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 14,
+                              height: 1.35,
+                            ),
+                          ),
+                          const Spacer(),
+                          const SizedBox(height: 24),
+
+                          // Footer Info
+                          Text(
+                            DummyData.deviceInfo,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 13,
+                              fontSize: 11,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            DummyData.versionInfo,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 11,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                  const Spacer(),
-
-                  // Hero Text
-                  const Text(
-                    DummyData.appTitle,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      height: 1.15,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.regular),
-                  Text(
-                    DummyData.appDescription,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 15,
-                      height: 1.4,
-                    ),
-                  ),
-                  const Spacer(),
-
-                  // Footer Info
-                  Text(
-                    DummyData.deviceInfo,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    DummyData.versionInfo,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -295,7 +295,7 @@ class WatchlistStopScreen extends StatelessWidget {
         // Outlined Call Supervisor Button
         Expanded(
           child: Container(
-            height: 60,
+            height: 54,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: AppRadius.mediumRadius,
@@ -307,20 +307,14 @@ class WatchlistStopScreen extends StatelessWidget {
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    'Call supervisor · ext.',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    '1100',
-                    style: TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                  FittedBox(
+                    child: Text(
+                      'Call supervisor · ext. 1100',
+                      style: TextStyle(
+                        color: AppColors.textDark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -334,7 +328,7 @@ class WatchlistStopScreen extends StatelessWidget {
         // Solid Red Call Security Button
         Expanded(
           child: Container(
-            height: 60,
+            height: 54,
             decoration: BoxDecoration(
               color: AppColors.danger,
               borderRadius: AppRadius.mediumRadius,
@@ -345,20 +339,14 @@ class WatchlistStopScreen extends StatelessWidget {
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    'Call security now · ext.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    '1999',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                  FittedBox(
+                    child: Text(
+                      'Call security now · ext. 1999',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],

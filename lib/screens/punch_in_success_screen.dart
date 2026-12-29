@@ -257,12 +257,15 @@ class PunchInSuccessScreen extends StatelessWidget {
   Widget _buildBottomActionBar(BuildContext context) {
     return Row(
       children: [
-        const Text(
-          DummyData.backToHomeCountdownText,
-          style: AppTextStyles.subtitle,
+        const Flexible(
+          child: Text(
+            DummyData.backToHomeCountdownText,
+            style: AppTextStyles.subtitle,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
 
-        const Spacer(),
+        const SizedBox(width: AppSpacing.medium),
 
         // Done Button
         OutlinedButton(
@@ -278,8 +281,8 @@ class PunchInSuccessScreen extends StatelessWidget {
               borderRadius: AppRadius.mediumRadius,
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.extraLarge,
-              vertical: AppSpacing.mediumLarge,
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.medium,
             ),
           ),
           child: const Text(
@@ -298,7 +301,7 @@ class PunchInSuccessScreen extends StatelessWidget {
             elevation: 0,
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.large,
-              vertical: AppSpacing.mediumLarge,
+              vertical: AppSpacing.medium,
             ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.mediumRadius,

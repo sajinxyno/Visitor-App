@@ -58,25 +58,40 @@ class ScreenHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.mediumLarge),
 
           // Title
-          Text(
-            title,
-            style: AppTextStyles.headerTitle,
+          Flexible(
+            child: Text(
+              title,
+              style: AppTextStyles.headerTitle,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
 
-          const Spacer(),
-
-          // Middle Custom Widget (e.g. Stepper)
-          ?middle,
-
-          const Spacer(),
+          if (middle != null) ...[
+            const SizedBox(width: AppSpacing.medium),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: middle!,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.medium),
+          ] else ...[
+            const Spacer(),
+          ],
 
           // Subtitle & Time on the right
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               if (subtitle.isNotEmpty) ...[
-                Text(
-                  subtitle,
-                  style: AppTextStyles.subtitle,
+                Flexible(
+                  child: Text(
+                    subtitle,
+                    style: AppTextStyles.subtitle,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.small),
                 Container(

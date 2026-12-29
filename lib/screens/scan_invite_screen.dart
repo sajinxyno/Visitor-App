@@ -48,42 +48,48 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
 
           // Main Content
           Expanded(
-            child: Padding(
-              padding: AppSpacing.paddingScreen,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column: Scanner Box & Manual Entry
-                  SizedBox(
-                    width: 380,
-                    child: Column(
-                      children: [
-                        // Camera Scanner Box
-                        Expanded(
-                          child: _buildCameraScannerCard(),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 300.0 : 380.0;
+                final gap = isSmall ? AppSpacing.medium : AppSpacing.large;
+
+                return Padding(
+                  padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column: Scanner Box & Manual Entry
+                      SizedBox(
+                        width: leftWidth,
+                        child: Column(
+                          children: [
+                            // Camera Scanner Box
+                            Expanded(
+                              child: _buildCameraScannerCard(),
+                            ),
+                            const SizedBox(height: AppSpacing.regular),
+
+                            // Manual Entry Box
+                            _buildManualEntryCard(),
+                          ],
                         ),
-                        const SizedBox(height: AppSpacing.regular),
-
-                        // Manual Entry Box
-                        _buildManualEntryCard(),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: AppSpacing.large),
-
-                  // Right Column: Found Invitation & Before Entry Checklist
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
                       ),
-                      padding: const EdgeInsets.all(AppSpacing.extraLarge),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+
+                      SizedBox(width: gap),
+
+                      // Right Column: Found Invitation & Before Entry Checklist
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(isSmall ? AppSpacing.large : AppSpacing.extraLarge),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                           // Top Banner & Visitor Profile Header
                           _buildInvitationHeader(),
 
@@ -111,8 +117,10 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );

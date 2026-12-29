@@ -508,45 +508,51 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
           // Main Layout Area
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.large),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column Cards
-                  SizedBox(
-                    width: 340,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildIdDocumentCard(),
-                          const SizedBox(height: AppSpacing.regular),
-                          _buildLivePhotoCard(),
-                          const SizedBox(height: AppSpacing.regular),
-                          _buildTemporaryAccessCard(),
-                        ],
-                      ),
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 290.0 : 340.0;
+                final spacing = isSmall ? AppSpacing.medium : AppSpacing.large;
 
-                  const SizedBox(width: AppSpacing.large),
-
-                  // Right Side: Visitor Details Form
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
+                return Padding(
+                  padding: EdgeInsets.all(spacing),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column Cards
+                      SizedBox(
+                        width: leftWidth,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildIdDocumentCard(),
+                              const SizedBox(height: AppSpacing.regular),
+                              _buildLivePhotoCard(),
+                              const SizedBox(height: AppSpacing.regular),
+                              _buildTemporaryAccessCard(),
+                            ],
+                          ),
+                        ),
                       ),
-                      padding: AppSpacing.paddingCard,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Form Header
-                          _buildVisitorDetailsHeader(),
-                          const SizedBox(height: AppSpacing.large),
+
+                      SizedBox(width: spacing),
+
+                      // Right Side: Visitor Details Form
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Form Header
+                              _buildVisitorDetailsHeader(),
+                              SizedBox(height: isSmall ? AppSpacing.medium : AppSpacing.large),
 
                           // Form Grid (3 Columns)
                           Expanded(
@@ -596,8 +602,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );
@@ -1592,12 +1600,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           size: 18,
         ),
         const SizedBox(width: AppSpacing.small),
-        const Text(
-          'Walk-in · Omar Farouk will be asked to approve',
-          style: AppTextStyles.link,
+        const Flexible(
+          child: Text(
+            'Walk-in · Omar Farouk will be asked to approve',
+            style: AppTextStyles.link,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
 
-        const Spacer(),
+        const SizedBox(width: AppSpacing.medium),
 
         // Cancel Button
         OutlinedButton(
@@ -1613,8 +1624,8 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               borderRadius: AppRadius.mediumRadius,
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.extraLarge,
-              vertical: AppSpacing.mediumLarge,
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.medium,
             ),
           ),
           child: const Text(

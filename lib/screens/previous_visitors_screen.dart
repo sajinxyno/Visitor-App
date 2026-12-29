@@ -195,57 +195,60 @@ class _PreviousVisitorsScreenState extends State<PreviousVisitorsScreen> {
                         ),
 
                         // Search Bar Widget
-                        SizedBox(
-                          width: 340,
-                          child: TextField(
-                            controller: _searchController,
-                            style: AppTextStyles.inputText,
-                            onChanged: (val) {
-                              setState(() {
-                                _searchQuery = val;
-                              });
-                            },
-                            decoration: InputDecoration(
-                              hintText: 'Search by name or company...',
-                              hintStyle: const TextStyle(
-                                color: AppColors.textGrey,
-                                fontSize: 13,
-                              ),
-                              prefixIcon: const Icon(
-                                Icons.search,
-                                color: AppColors.textGrey,
-                                size: 18,
-                              ),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.clear, size: 16),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() {
-                                          _searchQuery = '';
-                                        });
-                                      },
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: AppColors.surface,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.mediumLarge,
-                                vertical: AppSpacing.semiMedium,
-                              ),
-                              border: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(color: AppColors.border),
-                              ),
-                              enabledBorder: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(color: AppColors.border),
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.5,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 320),
+                          child: SizedBox(
+                            width: 240,
+                            child: TextField(
+                              controller: _searchController,
+                              style: AppTextStyles.inputText,
+                              onChanged: (val) {
+                                setState(() {
+                                  _searchQuery = val;
+                                });
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Search by name or company...',
+                                hintStyle: const TextStyle(
+                                  color: AppColors.textGrey,
+                                  fontSize: 13,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.search,
+                                  color: AppColors.textGrey,
+                                  size: 18,
+                                ),
+                                suffixIcon: _searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(Icons.clear, size: 16),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          setState(() {
+                                            _searchQuery = '';
+                                          });
+                                        },
+                                      )
+                                    : null,
+                                filled: true,
+                                fillColor: AppColors.surface,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.mediumLarge,
+                                  vertical: AppSpacing.semiMedium,
+                                ),
+                                border: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(color: AppColors.border),
+                                ),
+                                enabledBorder: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(color: AppColors.border),
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(
+                                    color: AppColors.primary,
+                                    width: 1.5,
+                                  ),
                                 ),
                               ),
                             ),

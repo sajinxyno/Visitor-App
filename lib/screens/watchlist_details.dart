@@ -221,36 +221,47 @@ class _WatchlistDetailsScreenState extends State<WatchlistDetailsScreen> {
           const SizedBox(width: 12),
 
           // Title & Total Badge Counter
-          const Text(
-            'Watchlist Management',
-            style: TextStyle(
-              color: AppColors.textDark,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.dangerSoft,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '${_entries.length} ${_entries.length == 1 ? 'entry' : 'entries'}',
-              style: const TextStyle(
-                color: AppColors.danger,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Flexible(
+                  child: Text(
+                    'Watchlist Management',
+                    style: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerSoft,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${_entries.length} ${_entries.length == 1 ? 'entry' : 'entries'}',
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
+          const SizedBox(width: 12),
           const Spacer(),
 
           // Search Field
           SizedBox(
-            width: 260,
+            width: 240,
             height: 38,
             child: TextField(
               controller: _searchController,

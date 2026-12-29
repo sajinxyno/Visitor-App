@@ -50,71 +50,81 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
           // Main Layout Area
           Expanded(
-            child: Padding(
-              padding: AppSpacing.paddingScreen,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column: Visitor Profile & Host Info
-                  SizedBox(
-                    width: 340,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      padding: AppSpacing.paddingCard,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Profile Header (Photo, Name, Company, Overstay Tag)
-                          _buildVisitorProfileHeader(),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 280.0 : 340.0;
+                final spacing = isSmall ? AppSpacing.medium : AppSpacing.large;
 
-                          const SizedBox(height: AppSpacing.large),
-
-                          // 2x2 Info Grid (QID, Mobile, Visitor type, Past visits)
-                          _buildVisitorInfoGrid(),
-
-                          const SizedBox(height: AppSpacing.large),
-                          const Divider(
-                            color: AppColors.border,
-                            height: 1,
+                return Padding(
+                  padding: EdgeInsets.all(spacing),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column: Visitor Profile & Host Info
+                      SizedBox(
+                        width: leftWidth,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
                           ),
-                          const SizedBox(height: AppSpacing.large),
+                          padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Profile Header (Photo, Name, Company, Overstay Tag)
+                                _buildVisitorProfileHeader(),
 
-                          // Host Info & Call Host Action
-                          _buildHostSection(),
-                        ],
-                      ),
-                    ),
-                  ),
+                                const SizedBox(height: AppSpacing.large),
 
-                  const SizedBox(width: AppSpacing.large),
+                                // 2x2 Info Grid (QID, Mobile, Visitor type, Past visits)
+                                _buildVisitorInfoGrid(),
 
-                  // Right Column: Stats, Extend Visit, Timeline & Action Buttons
-                  Expanded(
-                    child: Column(
-                      children: [
-                        // Top Card: Stats & Extend Visit Options
-                        _buildStatsAndExtendCard(),
+                                const SizedBox(height: AppSpacing.large),
+                                const Divider(
+                                  color: AppColors.border,
+                                  height: 1,
+                                ),
+                                const SizedBox(height: AppSpacing.large),
 
-                        const SizedBox(height: AppSpacing.large),
-
-                        // Timeline Log Card
-                        Expanded(
-                          child: _buildTimelineCard(),
+                                // Host Info & Call Host Action
+                                _buildHostSection(),
+                              ],
+                            ),
+                          ),
                         ),
+                      ),
 
-                        const SizedBox(height: AppSpacing.regular),
+                      SizedBox(width: spacing),
 
-                        // Bottom Action Buttons (Report card lost, Reprint badge, Punch out)
-                        _buildBottomActionBar(context),
-                      ],
-                    ),
+                      // Right Column: Stats, Extend Visit, Timeline & Action Buttons
+                      Expanded(
+                        child: Column(
+                          children: [
+                            // Top Card: Stats & Extend Visit Options
+                            _buildStatsAndExtendCard(),
+
+                            const SizedBox(height: AppSpacing.large),
+
+                            // Timeline Log Card
+                            Expanded(
+                              child: _buildTimelineCard(),
+                            ),
+
+                            const SizedBox(height: AppSpacing.regular),
+
+                            // Bottom Action Buttons (Report card lost, Reprint badge, Punch out)
+                            _buildBottomActionBar(context),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -592,102 +602,105 @@ class _VisitorDetailsScreenState extends State<VisitorDetailsScreen> {
 
   /// Bottom Action Buttons Row
   Widget _buildBottomActionBar(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        // Report card lost
-        OutlinedButton(
-          onPressed: () {},
-          style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.dangerBorder, width: 1.5),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.mediumRadius,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.large,
-              vertical: AppSpacing.mediumLarge,
-            ),
-          ),
-          child: const Text(
-            DummyData.reportCardLostButtonText,
-            style: TextStyle(
-              color: AppColors.danger,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-
-        const SizedBox(width: AppSpacing.medium),
-
-        // Reprint badge
-        OutlinedButton(
-          onPressed: () {},
-          style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.border, width: 1.5),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.mediumRadius,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.large,
-              vertical: AppSpacing.mediumLarge,
-            ),
-          ),
-          child: const Text(
-            DummyData.reprintBadgeButtonText,
-            style: AppTextStyles.secondaryButton,
-          ),
-        ),
-
-        const SizedBox(width: AppSpacing.medium),
-
-        // Punch out
-        ElevatedButton(
-          onPressed: () async {
-            final nav = Navigator.of(context);
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => PunchOutScreen(visitor: widget.visitor),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // Report card lost
+          OutlinedButton(
+            onPressed: () {},
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.dangerBorder, width: 1.5),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.mediumRadius,
               ),
-            );
-
-            if (!mounted) return;
-
-            if (result == true) {
-              nav.pop(true);
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.navy,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.large,
-              vertical: AppSpacing.mediumLarge,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.mediumLarge,
+                vertical: AppSpacing.medium,
+              ),
             ),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.mediumRadius,
+            child: const Text(
+              DummyData.reportCardLostButtonText,
+              style: TextStyle(
+                color: AppColors.danger,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.logout,
-                color: Colors.white,
-                size: 18,
+
+          const SizedBox(width: AppSpacing.medium),
+
+          // Reprint badge
+          OutlinedButton(
+            onPressed: () {},
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.border, width: 1.5),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.mediumRadius,
               ),
-              SizedBox(width: AppSpacing.small),
-              Text(
-                DummyData.punchOutButtonText,
-                style: AppTextStyles.primaryButton,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.mediumLarge,
+                vertical: AppSpacing.medium,
               ),
-            ],
+            ),
+            child: const Text(
+              DummyData.reprintBadgeButtonText,
+              style: AppTextStyles.secondaryButton,
+            ),
           ),
-        ),
-      ],
+
+          const SizedBox(width: AppSpacing.medium),
+
+          // Punch out
+          ElevatedButton(
+            onPressed: () async {
+              final nav = Navigator.of(context);
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PunchOutScreen(visitor: widget.visitor),
+                ),
+              );
+
+              if (!mounted) return;
+
+              if (result == true) {
+                nav.pop(true);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.navy,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.mediumLarge,
+                vertical: AppSpacing.medium,
+              ),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.circularRadius,
+              ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.logout,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                SizedBox(width: AppSpacing.small),
+                Text(
+                  DummyData.punchOutButtonText,
+                  style: AppTextStyles.primaryButton,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -70,41 +70,47 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
 
           // Main Content Layout
           Expanded(
-            child: Padding(
-              padding: AppSpacing.paddingScreen,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Left Column
-                  SizedBox(
-                    width: 360,
-                    child: Column(
-                      children: [
-                        Expanded(child: _buildCardReaderPanel()),
-                        const SizedBox(height: AppSpacing.mediumLarge),
-                        _buildQuickScanButtons(),
-                        const SizedBox(height: AppSpacing.mediumLarge),
-                        _buildSearchInputBox(),
-                      ],
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 300.0 : 360.0;
+                final gap = isSmall ? AppSpacing.medium : AppSpacing.large;
 
-                  const SizedBox(width: AppSpacing.large),
+                return Padding(
+                  padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left Column
+                      SizedBox(
+                        width: leftWidth,
+                        child: Column(
+                          children: [
+                            Expanded(child: _buildCardReaderPanel()),
+                            const SizedBox(height: AppSpacing.mediumLarge),
+                            _buildQuickScanButtons(),
+                            const SizedBox(height: AppSpacing.mediumLarge),
+                            _buildSearchInputBox(),
+                          ],
+                        ),
+                      ),
 
-                  // Right Column
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      padding: const EdgeInsets.all(
-                        AppSpacing.extraLarge,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      SizedBox(width: gap),
+
+                      // Right Column
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(
+                            isSmall ? AppSpacing.large : AppSpacing.extraLarge,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                           // Scrollable Visitor Details
                           Expanded(
                             child: Scrollbar(
@@ -168,8 +174,10 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );
@@ -1040,10 +1048,12 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   // ---------------------------------------------------------------------------
 
   Widget _buildBottomActionButtons(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        // Cancel
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // Cancel
         OutlinedButton(
           onPressed: () {
             if (Navigator.canPop(context)) {
@@ -1198,6 +1208,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 }
