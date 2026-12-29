@@ -4,12 +4,18 @@ class PreviousVisitor {
   final String fullName;
   final String? company;
   final String lastVisitDate;
+  final String idType;
+  final String idNumber;
+  final String phone;
 
   const PreviousVisitor({
     required this.id,
     required this.fullName,
     this.company,
     required this.lastVisitDate,
+    this.idType = 'National ID',
+    this.idNumber = '',
+    this.phone = '',
   });
 
   factory PreviousVisitor.fromJson(Map<String, dynamic> json) {
@@ -18,6 +24,9 @@ class PreviousVisitor {
       fullName: json['full_name'] ?? json['fullName'] ?? '',
       company: json['company'],
       lastVisitDate: json['last_visit_date'] ?? json['lastVisitDate'] ?? '',
+      idType: json['id_type'] ?? json['idType'] ?? 'National ID',
+      idNumber: json['id_number'] ?? json['idNumber'] ?? json['masked_id'] ?? '',
+      phone: json['phone'] ?? json['mobile'] ?? '',
     );
   }
 

@@ -3,6 +3,7 @@ import '../models/dashboard_stats.dart';
 import '../models/previous_visitor.dart';
 import '../models/staff.dart';
 import '../models/visitor.dart';
+import '../models/visitor_visit.dart';
 import 'visitor_data.dart';
 
 class DummyData {
@@ -10,23 +11,122 @@ class DummyData {
 
   // Header & Staff Data
   static const String receptionTitle = 'Reception';
-  static const String deskLocation = 'Main lobby · Desk 1';
-  static const String currentTime = '11:02';
-  static const String currentDate = 'Sun 22 Nov';
+  static const String deskLocation = 'Test Building';
+  static const String currentTime = '13:30';
+  static const String currentDate = '12/23/2026';
 
   static const Staff currentStaff = Staff(
-    name: 'Maria R.',
-    initials: 'MR',
-    shift: 'Morning shift',
+    name: 'Test Reception lead',
+    initials: 'TR',
+    shift: 'Reception lead',
   );
 
   // Dashboard Statistics
   static const DashboardStats dashboardStats = DashboardStats(
-    insideNow: 47,
-    expected: 14,
-    cardsAtDesk: 31,
-    overstays: 3,
+    insideNow: 5,
+    expected: 2,
+    cardsAtDesk: 5,
+    overstays: 1,
   );
+
+  // Default Inside Visitors matching reference image
+  static List<VisitorVisit> get defaultInsideVisitors => const [
+    VisitorVisit(
+      id: 101,
+      visitorId: 1,
+      visitorName: 'Arun Sample',
+      visitorCompany: 'Test Office',
+      tenantName: 'Test Office',
+      hostName: 'Test Host',
+      purpose: 'Training',
+      floor: 'Fl 1',
+      cardNumber: '3232344R534',
+      status: 'Inside',
+      punchInTime: '22:52',
+      punchInDate: '2026-12-23',
+      overstay: false,
+      visitorType: 'Walk-in',
+      idType: 'National ID',
+      idNumber: '3232344R534',
+      phone: '+12025550105',
+    ),
+    VisitorVisit(
+      id: 102,
+      visitorId: 2,
+      visitorName: 'Nora Example',
+      visitorCompany: 'Test Office',
+      tenantName: 'Test Office',
+      hostName: 'Test Host',
+      purpose: 'Training',
+      floor: 'Fl 1',
+      cardNumber: '2344343434',
+      status: 'Inside',
+      punchInTime: '22:52',
+      punchInDate: '2026-12-23',
+      overstay: false,
+      visitorType: 'Walk-in',
+      idType: 'National ID',
+      idNumber: '2344343434',
+      phone: '+12025550104',
+    ),
+    VisitorVisit(
+      id: 103,
+      visitorId: 3,
+      visitorName: 'Ron',
+      visitorCompany: 'Test Office',
+      tenantName: 'Test Office',
+      hostName: 'Test Host',
+      purpose: 'Interview',
+      floor: 'Fl 2',
+      cardNumber: '30145678901',
+      status: 'Inside',
+      punchInTime: '21:42',
+      punchInDate: '2026-12-23',
+      overstay: false,
+      visitorType: 'Walk-in',
+      idType: 'National ID',
+      idNumber: '30145678901',
+      phone: '87121245',
+    ),
+    VisitorVisit(
+      id: 104,
+      visitorId: 4,
+      visitorName: 'MOHAMED MOHAMED ALI ACH K K',
+      visitorCompany: 'Xynosoft',
+      tenantName: 'Xynosoft',
+      hostName: 'Sajin',
+      purpose: 'Project meeting',
+      floor: 'Fl 3',
+      cardNumber: 'DOD0000',
+      status: 'Inside',
+      punchInTime: '13:41',
+      punchInDate: '2026-12-23',
+      overstay: false,
+      visitorType: 'Walk-in',
+      idType: 'National ID',
+      idNumber: 'DOD0000',
+      phone: '',
+    ),
+    VisitorVisit(
+      id: 105,
+      visitorId: 5,
+      visitorName: 'Sunitha',
+      visitorCompany: 'Test Office',
+      tenantName: 'Test Office',
+      hostName: 'Test Host',
+      purpose: 'Other',
+      floor: 'Fl 1',
+      cardNumber: '71100001171',
+      status: 'Inside',
+      punchInTime: '13:30',
+      punchInDate: '2026-12-23',
+      overstay: true,
+      visitorType: 'Walk-in',
+      idType: 'National ID',
+      idNumber: '71100001171',
+      phone: '98761121',
+    ),
+  ];
 
   // Visitors List
   static List<Visitor> get visitors => VisitorData.visitors;
