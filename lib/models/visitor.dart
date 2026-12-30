@@ -9,6 +9,9 @@ class Visitor {
   final String checkInTime;
   final String badgeNumber;
   final bool isOverstay;
+  final String idType;
+  final String idNumber;
+  final String phone;
 
   const Visitor({
     required this.id,
@@ -21,6 +24,9 @@ class Visitor {
     required this.checkInTime,
     required this.badgeNumber,
     this.isOverstay = false,
+    this.idType = 'National ID',
+    this.idNumber = '',
+    this.phone = '',
   });
 
   // Convert API JSON into a Visitor object
@@ -36,6 +42,9 @@ class Visitor {
       checkInTime: json['checkInTime']?.toString() ?? '',
       badgeNumber: json['badgeNumber']?.toString() ?? '',
       isOverstay: json['isOverstay'] == true,
+      idType: json['id_type']?.toString() ?? json['idType']?.toString() ?? 'National ID',
+      idNumber: json['id_number']?.toString() ?? json['idNumber']?.toString() ?? json['badgeNumber']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? json['mobile']?.toString() ?? '',
     );
   }
 
@@ -51,6 +60,9 @@ class Visitor {
       checkInTime: '',
       badgeNumber: '',
       isOverstay: false,
+      idType: json['id_type'] ?? 'National ID',
+      idNumber: json['id_number'] ?? json['id_no'] ?? '',
+      phone: json['phone'] ?? json['mobile'] ?? '',
     );
   }
 }

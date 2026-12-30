@@ -1,173 +1,177 @@
 import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_radius.dart';
-import '../theme/app_text_styles.dart';
 
 class AppHeader extends StatelessWidget {
   final VoidCallback? onSignOut;
+  final VoidCallback? onRefresh;
 
-  const AppHeader({super.key, this.onSignOut});
+  const AppHeader({
+    super.key,
+    this.onSignOut,
+    this.onRefresh,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.extraLarge,
-        vertical: AppSpacing.medium,
+        horizontal: 16,
+        vertical: 10,
       ),
-      child: Row(
-        children: [
-          // Logo & Location
-          Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: AppRadius.smallRadius,
-            ),
-            child: const Icon(
-              Icons.article_outlined,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.medium),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isSmall = constraints.maxWidth < 700;
+          return Row(
             children: [
-              Text(
-                DummyData.receptionTitle,
-                style: AppTextStyles.cardHeading,
-              ),
-              Text(
-                DummyData.deskLocation,
-                style: AppTextStyles.caption,
-              ),
-            ],
-          ),
-
-          const Spacer(),
-
-          // Center Time & Date
-          Row(
-            children: [
-              const Text(
-                DummyData.currentTime,
-                style: AppTextStyles.sectionTitle,
-              ),
-              const SizedBox(width: AppSpacing.semiMedium),
-              const Text(
-                DummyData.currentDate,
-                style: AppTextStyles.subtitle,
-              ),
-              const SizedBox(width: AppSpacing.regular),
+              // Logo & Location
               Container(
-                height: 20,
-                width: 1,
-                color: AppColors.border,
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.badge_outlined,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
-              const SizedBox(width: AppSpacing.regular),
-              Row(
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
+                  const Text(
+                    DummyData.receptionTitle,
+                    style: TextStyle(
+                      color: AppColors.textDark,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xxs),
-                  const Text(
-                    'Online',
-                    style: AppTextStyles.link,
+                  const SizedBox(height: 2),
+                  Text(
+                    DummyData.deskLocation,
+                    style: const TextStyle(
+                      color: AppColors.textGrey,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
-            ],
-          ),
 
-          const Spacer(),
+              const Spacer(),
 
-          // Right Controls (Language, User Info, Sign Out)
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.mediumLarge,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: AppRadius.xsRadius,
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: const Text(
-                  DummyData.languageText,
-                  style: TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.regular),
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: AppSpacing.regular,
-                    backgroundColor: AppColors.navy,
-                    child: Text(
-                      DummyData.currentStaff.initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.semiMedium),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              // Time, Date, User Info, Actions (Scrollable if constrained)
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        DummyData.currentStaff.name,
-                        style: const TextStyle(
+                      // Digital Time & Date
+                      const Text(
+                        '13:30',
+                        style: TextStyle(
                           color: AppColors.textDark,
-                          fontSize: 13,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          letterSpacing: -0.5,
                         ),
                       ),
-                      Text(
-                        DummyData.currentStaff.shift,
-                        style: AppTextStyles.smallCaption,
+                      if (!isSmall) ...[
+                        const SizedBox(width: 6),
+                        const Text(
+                          '12/23/2026',
+                          style: TextStyle(
+                            color: AppColors.textGrey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(width: 12),
+                      Container(
+                        height: 20,
+                        width: 1,
+                        color: AppColors.border,
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Staff User Badge & Role
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: AppColors.navy,
+                        child: Text(
+                          DummyData.currentStaff.initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            DummyData.currentStaff.name,
+                            style: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (!isSmall)
+                            Text(
+                              DummyData.currentStaff.shift,
+                              style: const TextStyle(
+                                color: AppColors.textGrey,
+                                fontSize: 10,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Refresh Button
+                      IconButton(
+                        icon: const Icon(
+                          Icons.refresh,
+                          color: AppColors.textDark,
+                          size: 18,
+                        ),
+                        onPressed: onRefresh,
+                        tooltip: 'Refresh',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      // Sign Out Link
+                      InkWell(
+                        onTap: onSignOut,
+                        child: const Text(
+                          'Sign out',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                ],
-              ),
-              const SizedBox(width: AppSpacing.large),
-              TextButton(
-                onPressed: onSignOut,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  'Sign out',
-                  style: AppTextStyles.link.copyWith(
-                    decoration: TextDecoration.underline,
-                    decorationColor: AppColors.primary,
-                  ),
                 ),
               ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

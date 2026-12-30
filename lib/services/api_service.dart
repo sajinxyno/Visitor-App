@@ -27,6 +27,7 @@ class ApiService {
 
     if (requiresAuth) {
       final token = await _tokenStorage.getToken();
+      print('TOKEN EXISTS: ${token != null && token.isNotEmpty}');
 
       if (token != null && token.isNotEmpty) {
         headers['Authorization'] = 'Bearer $token';

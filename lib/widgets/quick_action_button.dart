@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_radius.dart';
-import '../theme/app_text_styles.dart';
 
 class QuickActionButton extends StatelessWidget {
   final IconData icon;
@@ -19,18 +16,18 @@ class QuickActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 52,
+      height: 64,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: AppRadius.mediumRadius,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.mediumRadius,
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.mediumLarge),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
@@ -38,12 +35,18 @@ class QuickActionButton extends StatelessWidget {
                 color: AppColors.primary,
                 size: 20,
               ),
-              const SizedBox(width: AppSpacing.small),
-              Flexible(
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Text(
                   label,
-                  style: AppTextStyles.inputLabel,
-                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
                 ),
               ),
             ],

@@ -28,4 +28,9 @@ class ApiEndpoints {
   static String watchlist(int visitId) =>
       '/api/v1/reception/visits/$visitId/watchlist';
 
+  static const String getWatchlist =
+      '/api/v1/reception/watchlist';
+
+  static String deleteWatchlistEntry(dynamic entryId) =>
+      '/api/v1/reception/watchlist/$entryId';
 }

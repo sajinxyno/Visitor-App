@@ -16,6 +16,8 @@ import '../services/id_text_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/host.dart';
 import '../services/home_service.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:image/image.dart' as img;
 
 
 
@@ -36,6 +38,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   bool _idCollected = false;
   XFile? _frontIdImage;
   XFile? _backIdImage;
+  File? _extractedIdPhoto;
   List<String> _availableCards = [];
   String? _selectedCard;
   bool _isSubmitting = false;
@@ -184,6 +187,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
 
   Future<void> _processOcr() async {
+    await _extractIdPhoto();
     if (_frontIdImage == null) return;
 
     try {
@@ -504,45 +508,51 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
 
           // Main Layout Area
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.large),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column Cards
-                  SizedBox(
-                    width: 340,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildIdDocumentCard(),
-                          const SizedBox(height: AppSpacing.regular),
-                          _buildLivePhotoCard(),
-                          const SizedBox(height: AppSpacing.regular),
-                          _buildTemporaryAccessCard(),
-                        ],
-                      ),
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 290.0 : 340.0;
+                final spacing = isSmall ? AppSpacing.medium : AppSpacing.large;
 
-                  const SizedBox(width: AppSpacing.large),
-
-                  // Right Side: Visitor Details Form
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
+                return Padding(
+                  padding: EdgeInsets.all(spacing),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Column Cards
+                      SizedBox(
+                        width: leftWidth,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildIdDocumentCard(),
+                              const SizedBox(height: AppSpacing.regular),
+                              _buildLivePhotoCard(),
+                              const SizedBox(height: AppSpacing.regular),
+                              _buildTemporaryAccessCard(),
+                            ],
+                          ),
+                        ),
                       ),
-                      padding: AppSpacing.paddingCard,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Form Header
-                          _buildVisitorDetailsHeader(),
-                          const SizedBox(height: AppSpacing.large),
+
+                      SizedBox(width: spacing),
+
+                      // Right Side: Visitor Details Form
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Form Header
+                              _buildVisitorDetailsHeader(),
+                              SizedBox(height: isSmall ? AppSpacing.medium : AppSpacing.large),
 
                           // Form Grid (3 Columns)
                           Expanded(
@@ -592,8 +602,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );
@@ -939,6 +951,68 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
     );
   }
 
+  Future<void> _extractIdPhoto() async {
+    if (_frontIdImage == null) return;
+
+    final detector = FaceDetector(
+      options: FaceDetectorOptions(
+        performanceMode: FaceDetectorMode.accurate,
+      ),
+    );
+
+    try {
+      final inputImage = InputImage.fromFilePath(_frontIdImage!.path);
+      final faces = await detector.processImage(inputImage);
+
+      if (faces.isEmpty) {
+        debugPrint('No face detected in ID image');
+        return;
+      }
+
+      // Use the first detected face.
+      final face = faces.first;
+      final imageBytes = await File(_frontIdImage!.path).readAsBytes();
+
+      final decodedImage = img.decodeImage(imageBytes);
+
+      if (decodedImage == null) return;
+
+      // Add some space around the detected face.
+      final rect = face.boundingBox;
+      const padding = 25;
+
+      final left = (rect.left - padding).round().clamp(0, decodedImage.width - 1);
+      final top = (rect.top - padding).round().clamp(0, decodedImage.height - 1);
+      final right = (rect.right + padding).round().clamp(left + 1, decodedImage.width);
+      final bottom = (rect.bottom + padding).round().clamp(top + 1, decodedImage.height);
+
+      final croppedImage = img.copyCrop(
+        decodedImage,
+        x: left,
+        y: top,
+        width: right - left,
+        height: bottom - top,
+      );
+
+      final croppedBytes = img.encodeJpg(croppedImage);
+
+      final directory = await Directory.systemTemp.createTemp();
+      final croppedFile = File('${directory.path}/id_photo.jpg');
+
+      await croppedFile.writeAsBytes(croppedBytes);
+
+      if (!mounted) return;
+
+      setState(() {
+        _extractedIdPhoto = croppedFile;
+      });
+    } catch (e) {
+      debugPrint('ID photo extraction failed: $e');
+    } finally {
+      await detector.close();
+    }
+  }
+
   /// 2. Live photo with automatic checks
   Widget _buildLivePhotoCard() {
     return Container(
@@ -959,7 +1033,13 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               color: AppColors.neutralLight,
               borderRadius: AppRadius.regularRadius,
             ),
-            child: const Column(
+            clipBehavior: Clip.antiAlias,
+            child: _extractedIdPhoto != null
+                ? Image.file(
+              _extractedIdPhoto!,
+              fit: BoxFit.cover,
+            )
+                : const Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
@@ -1520,12 +1600,15 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
           size: 18,
         ),
         const SizedBox(width: AppSpacing.small),
-        const Text(
-          'Walk-in · Omar Farouk will be asked to approve',
-          style: AppTextStyles.link,
+        const Flexible(
+          child: Text(
+            'Walk-in · Omar Farouk will be asked to approve',
+            style: AppTextStyles.link,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
 
-        const Spacer(),
+        const SizedBox(width: AppSpacing.medium),
 
         // Cancel Button
         OutlinedButton(
@@ -1541,8 +1624,8 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               borderRadius: AppRadius.mediumRadius,
             ),
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.extraLarge,
-              vertical: AppSpacing.mediumLarge,
+              horizontal: AppSpacing.large,
+              vertical: AppSpacing.medium,
             ),
           ),
           child: const Text(

@@ -31,6 +31,7 @@ class _PreviousVisitorsScreenState extends State<PreviousVisitorsScreen> {
   List<PreviousVisitor> _visitors = [];
   bool _isLoading = false;
   String _searchQuery = '';
+  DateTime? _selectedDate;
 
   @override
   void initState() {
@@ -65,12 +66,25 @@ class _PreviousVisitorsScreenState extends State<PreviousVisitorsScreen> {
   }
 
   List<PreviousVisitor> get _filteredVisitors {
-    if (_searchQuery.trim().isEmpty) return _visitors;
-    final query = _searchQuery.trim().toLowerCase();
     return _visitors.where((v) {
+      // Existing name/company search
+      final query = _searchQuery.trim().toLowerCase();
+
       final nameMatches = v.fullName.toLowerCase().contains(query);
-      final companyMatches = v.hasCompany && v.company!.toLowerCase().contains(query);
-      return nameMatches || companyMatches;
+      final companyMatches =
+          v.hasCompany && v.company!.toLowerCase().contains(query);
+
+      final matchesSearch =
+          query.isEmpty || nameMatches || companyMatches;
+
+      // Calendar date filter
+      final matchesDate = _selectedDate == null ||
+          v.lastVisitDate ==
+              '${_selectedDate!.year.toString().padLeft(4, '0')}-'
+                  '${_selectedDate!.month.toString().padLeft(2, '0')}-'
+                  '${_selectedDate!.day.toString().padLeft(2, '0')}';
+
+      return matchesSearch && matchesDate;
     }).toList();
   }
 
@@ -138,58 +152,103 @@ class _PreviousVisitorsScreenState extends State<PreviousVisitorsScreen> {
                         ),
                         const Spacer(),
 
+                        // Calendar Filter Button
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Filter by date',
+                              icon: const Icon(
+                                Icons.calendar_month_outlined,
+                                color: AppColors.primary,
+                              ),
+                              onPressed: () async {
+                                final pickedDate = await showDatePicker(
+                                  context: context,
+                                  initialDate: _selectedDate ?? DateTime.now(),
+                                  firstDate: DateTime(2020),
+                                  lastDate: DateTime.now(),
+                                );
+
+                                if (pickedDate != null) {
+                                  setState(() {
+                                    _selectedDate = pickedDate;
+                                  });
+                                }
+                              },
+                            ),
+
+                            if (_selectedDate != null)
+                              IconButton(
+                                tooltip: 'Clear date filter',
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: AppColors.textGrey,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedDate = null;
+                                  });
+                                },
+                              ),
+                          ],
+                        ),
+
                         // Search Bar Widget
-                        SizedBox(
-                          width: 340,
-                          child: TextField(
-                            controller: _searchController,
-                            style: AppTextStyles.inputText,
-                            onChanged: (val) {
-                              setState(() {
-                                _searchQuery = val;
-                              });
-                            },
-                            decoration: InputDecoration(
-                              hintText: 'Search by name or company...',
-                              hintStyle: const TextStyle(
-                                color: AppColors.textGrey,
-                                fontSize: 13,
-                              ),
-                              prefixIcon: const Icon(
-                                Icons.search,
-                                color: AppColors.textGrey,
-                                size: 18,
-                              ),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.clear, size: 16),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() {
-                                          _searchQuery = '';
-                                        });
-                                      },
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: AppColors.surface,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.mediumLarge,
-                                vertical: AppSpacing.semiMedium,
-                              ),
-                              border: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(color: AppColors.border),
-                              ),
-                              enabledBorder: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(color: AppColors.border),
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderRadius: AppRadius.smallRadius,
-                                borderSide: BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.5,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 320),
+                          child: SizedBox(
+                            width: 240,
+                            child: TextField(
+                              controller: _searchController,
+                              style: AppTextStyles.inputText,
+                              onChanged: (val) {
+                                setState(() {
+                                  _searchQuery = val;
+                                });
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Search by name or company...',
+                                hintStyle: const TextStyle(
+                                  color: AppColors.textGrey,
+                                  fontSize: 13,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.search,
+                                  color: AppColors.textGrey,
+                                  size: 18,
+                                ),
+                                suffixIcon: _searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(Icons.clear, size: 16),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          setState(() {
+                                            _searchQuery = '';
+                                          });
+                                        },
+                                      )
+                                    : null,
+                                filled: true,
+                                fillColor: AppColors.surface,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.mediumLarge,
+                                  vertical: AppSpacing.semiMedium,
+                                ),
+                                border: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(color: AppColors.border),
+                                ),
+                                enabledBorder: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(color: AppColors.border),
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius: AppRadius.smallRadius,
+                                  borderSide: BorderSide(
+                                    color: AppColors.primary,
+                                    width: 1.5,
+                                  ),
                                 ),
                               ),
                             ),
@@ -198,6 +257,33 @@ class _PreviousVisitorsScreenState extends State<PreviousVisitorsScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.regular),
+
+                    // Selected Date Label
+                    if (_selectedDate != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.small),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 15,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: AppSpacing.small),
+                            Text(
+                              'Showing visitors for '
+                                  '${_selectedDate!.day.toString().padLeft(2, '0')}/'
+                                  '${_selectedDate!.month.toString().padLeft(2, '0')}/'
+                                  '${_selectedDate!.year}',
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
 
                     // Divider
                     const Divider(color: AppColors.border, height: 1),

@@ -98,22 +98,32 @@ class _VisitorHistoryScreenState extends State<VisitorHistoryScreen> {
                     )
                   : _errorMessage != null
                       ? _buildErrorState()
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Left Column: Visitor Profile & ID Details Card
-                            SizedBox(
-                              width: 320,
-                              child: _buildVisitorDetailsCard(),
-                            ),
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isSmall = constraints.maxWidth < 900;
+                            final leftWidth = isSmall ? 270.0 : 320.0;
+                            final gap = isSmall ? AppSpacing.medium : AppSpacing.extraLarge;
 
-                            const SizedBox(width: AppSpacing.extraLarge),
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Left Column: Visitor Profile & ID Details Card
+                                SizedBox(
+                                  width: leftWidth,
+                                  child: SingleChildScrollView(
+                                    child: _buildVisitorDetailsCard(),
+                                  ),
+                                ),
 
-                            // Right Column: Visits History List Card
-                            Expanded(
-                              child: _buildVisitsListCard(),
-                            ),
-                          ],
+                                SizedBox(width: gap),
+
+                                // Right Column: Visits History List Card
+                                Expanded(
+                                  child: _buildVisitsListCard(),
+                                ),
+                              ],
+                            );
+                          },
                         ),
             ),
           ),
@@ -392,21 +402,51 @@ class _VisitorHistoryScreenState extends State<VisitorHistoryScreen> {
           ),
           const SizedBox(height: AppSpacing.regular),
 
-          // Bottom Metrics Boxes (Row of 6)
-          Row(
-            children: [
-              Expanded(child: _buildMetricBox('Visit date', visit.formattedPunchInDate)),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: _buildMetricBox('Check-in', visit.punchInTime.isNotEmpty ? visit.punchInTime : '15:45')),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: _buildMetricBox('Check-out', visit.punchOutTime ?? '—')),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: _buildMetricBox('Expected check-out', visit.expectedOutTime ?? '—')),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: _buildMetricBox('Planned duration', visit.plannedDuration)),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: _buildMetricBox('Time inside', visit.timeInside)),
-            ],
+          // Bottom Metrics Boxes (Responsive Grid / Wrap)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 650;
+              if (isNarrow) {
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: _buildMetricBox('Visit date', visit.formattedPunchInDate)),
+                        const SizedBox(width: AppSpacing.small),
+                        Expanded(child: _buildMetricBox('Check-in', visit.punchInTime.isNotEmpty ? visit.punchInTime : '15:45')),
+                        const SizedBox(width: AppSpacing.small),
+                        Expanded(child: _buildMetricBox('Check-out', visit.punchOutTime ?? '—')),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.small),
+                    Row(
+                      children: [
+                        Expanded(child: _buildMetricBox('Expected check-out', visit.expectedOutTime ?? '—')),
+                        const SizedBox(width: AppSpacing.small),
+                        Expanded(child: _buildMetricBox('Planned duration', visit.plannedDuration)),
+                        const SizedBox(width: AppSpacing.small),
+                        Expanded(child: _buildMetricBox('Time inside', visit.timeInside)),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: _buildMetricBox('Visit date', visit.formattedPunchInDate)),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(child: _buildMetricBox('Check-in', visit.punchInTime.isNotEmpty ? visit.punchInTime : '15:45')),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(child: _buildMetricBox('Check-out', visit.punchOutTime ?? '—')),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(child: _buildMetricBox('Expected check-out', visit.expectedOutTime ?? '—')),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(child: _buildMetricBox('Planned duration', visit.plannedDuration)),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(child: _buildMetricBox('Time inside', visit.timeInside)),
+                ],
+              );
+            },
           ),
         ],
       ),

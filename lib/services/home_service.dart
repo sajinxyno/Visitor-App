@@ -3,6 +3,8 @@ import 'api_endpoints.dart';
 import '../models/home_response.dart';
 import '../models/previous_visitor.dart';
 import '../models/visitor_visit.dart';
+import '../models/watchlist_entry.dart';
+import 'package:flutter/material.dart';
 
 class HomeService {
   final ApiService _apiService = ApiService(
@@ -52,15 +54,61 @@ class HomeService {
     return response;
   }
 
+  // Fetch watchlist entries
+  Future<List<WatchlistEntry>> getWatchlist({
+    int page = 1,
+  }) async {
+    final response = await _apiService.get(
+      '${ApiEndpoints.getWatchlist}?include=entry_details&page=$page',
+    );
+
+    debugPrint('WATCHLIST API RESPONSE: $response');
+
+    List entries = [];
+    if (response is Map<String, dynamic>) {
+      if (response['data'] != null) {
+        if (response['data'] is List) {
+          entries = response['data'];
+        } else if (response['data'] is Map && response['data']['watchlist'] is List) {
+          entries = response['data']['watchlist'];
+        } else if (response['data'] is Map && response['data']['entries'] is List) {
+          entries = response['data']['entries'];
+        }
+      } else if (response['watchlist'] is List) {
+        entries = response['watchlist'];
+      }
+    } else if (response is List) {
+      entries = response;
+    }
+
+    return entries
+        .map((json) => WatchlistEntry.fromJson(json))
+        .toList();
+  }
+
+  // Delete watchlist entry by entry_id
+  Future<dynamic> deleteWatchlistEntry(dynamic entryId) async {
+    final response = await _apiService.delete(
+      ApiEndpoints.deleteWatchlistEntry(entryId),
+    );
+    return response;
+  }
+
   // Get previous visitors
   Future<List<PreviousVisitor>> getPreviousVisitors({
     int page = 1,
   }) async {
     final response = await _apiService.get(
-      '${ApiEndpoints.previousVisitors}?page=$page',
+      '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity',
     );
 
-    final List visitors = response['data']['visitors'];
+    print('FULL PREVIOUS VISITORS RESPONSE: $response');
+
+    final List visitors = response['data']['visitors'] ?? [];
+    print('PREVIOUS VISITORS API CALLED');
+
+    print('TOTAL VISITORS: ${visitors.length}');
+    print('RAW VISITOR DATA: $visitors');
 
     return visitors
         .map((visitor) => PreviousVisitor.fromJson(visitor))
@@ -73,7 +121,7 @@ class HomeService {
         int page = 1,
       }) async {
     final response = await _apiService.get(
-      '${ApiEndpoints.visitorVisits(visitorId)}?page=$page',
+      '${ApiEndpoints.visitorVisits(visitorId)}?page=$page&include=visitor_identity',
     );
 
     final data = response['data'];

@@ -34,24 +34,31 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
 
           // Main Layout Area
           Expanded(
-            child: Padding(
-              padding: AppSpacing.paddingScreen,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Card: Visitor Info Summary
-                  SizedBox(
-                    width: 350,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.largeRadius,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      padding: AppSpacing.paddingCard,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmall = constraints.maxWidth < 950;
+                final leftWidth = isSmall ? 280.0 : 350.0;
+                final gap = isSmall ? AppSpacing.medium : AppSpacing.large;
+
+                return Padding(
+                  padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Left Card: Visitor Info Summary
+                      SizedBox(
+                        width: leftWidth,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.largeRadius,
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          padding: EdgeInsets.all(isSmall ? AppSpacing.medium : AppSpacing.large),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                           const Text(
                             DummyData.walkInVisitorTag,
                             style: TextStyle(
@@ -76,7 +83,7 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                           const SizedBox(height: AppSpacing.medium),
                           _buildVisitDetailRow('Duration', '1 hour'),
 
-                          const Spacer(),
+                          const SizedBox(height: 24),
 
                           // Notice Banner
                           Container(
@@ -86,9 +93,9 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                               borderRadius: AppRadius.regularRadius,
                               border: Border.all(color: AppColors.neutralLight),
                             ),
-                            child: const Text(
+                            child: Text(
                               DummyData.seatNoticeText,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: AppColors.textDark,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -100,8 +107,9 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                       ),
                     ),
                   ),
+                      ),
 
-                  const SizedBox(width: AppSpacing.large),
+                  SizedBox(width: gap),
 
                   // Right Card: Waiting status & Host actions
                   Expanded(
@@ -177,8 +185,10 @@ class _HostApprovalScreenState extends State<HostApprovalScreen> {
                   ),
                 ],
               ),
-            ),
-          ),
+            );
+          },
+        ),
+      ),
         ],
       ),
     );

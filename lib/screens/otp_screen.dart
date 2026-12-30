@@ -273,9 +273,9 @@ class _OtpScreenState extends State<OtpScreen> {
     return Expanded(
       child: Container(
         margin: EdgeInsets.only(
-          right: index < 5 ? AppSpacing.small : 0,
+          right: index < 5 ? 6.0 : 0,
         ),
-        height: 58,
+        height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isFocused
@@ -304,7 +304,7 @@ class _OtpScreenState extends State<OtpScreen> {
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.bold,
             color: AppColors.textDark,
           ),

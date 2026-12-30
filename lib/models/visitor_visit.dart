@@ -19,7 +19,9 @@ class VisitorVisit {
   final String visitorType;
   final String? meetingRoom;
   final String? receptionNote;
-
+  final String idType;
+  final String idNumber;
+  final String phone;
 
   const VisitorVisit({
     required this.id,
@@ -41,6 +43,9 @@ class VisitorVisit {
     required this.visitorType,
     this.meetingRoom,
     this.receptionNote,
+    this.idType = 'National ID',
+    this.idNumber = '',
+    this.phone = '',
   });
 
   factory VisitorVisit.fromJson(Map<String, dynamic> json) {
@@ -49,8 +54,8 @@ class VisitorVisit {
       visitorId: json['visitor_id'] is int
           ? json['visitor_id']
           : int.parse((json['visitor_id'] ?? '0').toString()),
-      visitorName: json['visitor']?['full_name'] ?? '',
-      visitorCompany: json['visitor']?['company'] ?? '',
+      visitorName: json['visitor']?['full_name'] ?? json['visitor_name'] ?? '',
+      visitorCompany: json['visitor']?['company'] ?? json['visitor_company'] ?? '',
       tenantName: json['tenant']?['name'] ??
           json['tenant_name'] ??
           (json['tenant'] is String ? json['tenant'] : '') ??
@@ -69,6 +74,9 @@ class VisitorVisit {
       visitorType: json['visitor_type'] ?? json['visitorType'] ?? '',
       meetingRoom: json['meeting_room'] ?? json['meetingRoom'],
       receptionNote: json['reception_note'] ?? json['receptionNote'],
+      idType: json['id_type'] ?? json['idType'] ?? json['visitor']?['id_type'] ?? 'National ID',
+      idNumber: json['id_number'] ?? json['idNumber'] ?? json['visitor']?['id_number'] ?? json['id_no'] ?? json['card_number'] ?? json['cardNumber'] ?? '',
+      phone: json['phone'] ?? json['visitor']?['phone'] ?? json['visitor']?['mobile'] ?? json['mobile'] ?? '',
     );
   }
 
