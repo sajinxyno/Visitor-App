@@ -14,13 +14,19 @@ import '../models/home_response.dart';
 import 'card_stock_screen.dart';
 import 'group_checkin_screen.dart';
 import 'login_screen.dart';
-import 'punch_out_screen.dart';
 import 'scan_invite_screen.dart';
 import 'visit_details_screen.dart';
 import 'visitor_details_screen.dart';
 import 'visitor_history_screen.dart';
 import 'watchlist_details.dart';
 import 'inside_visitors_screen.dart';
+
+enum PreviousVisitorDateFilter {
+  lastWeek,
+  lastMonth,
+  last6Months,
+  customRange,
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,7 +45,8 @@ class _HomeScreenState extends State<HomeScreen> {
   HomeResponse? _homeData;
   List<PreviousVisitor> _previousVisitors = [];
   String _searchQuery = '';
-  DateTime? _selectedPreviousVisitorDate;
+  PreviousVisitorDateFilter? _activeDateFilter;
+  DateTimeRange? _selectedDateRange;
 
   @override
   void initState() {
@@ -143,13 +150,25 @@ class _HomeScreenState extends State<HomeScreen> {
           phoneMatches;
 
       // Date filter
-      final DateTime? visitorDate = DateTime.tryParse(v.lastVisitDate);
+      bool matchesDate = true;
+      if (_selectedDateRange != null) {
+        final DateTime? visitorDate = DateTime.tryParse(v.lastVisitDate);
+        if (visitorDate != null) {
+          final vDay = DateTime(visitorDate.year, visitorDate.month, visitorDate.day);
+          final sDay = DateTime(
+              _selectedDateRange!.start.year,
+              _selectedDateRange!.start.month,
+              _selectedDateRange!.start.day);
+          final eDay = DateTime(
+              _selectedDateRange!.end.year,
+              _selectedDateRange!.end.month,
+              _selectedDateRange!.end.day);
 
-      final matchesDate = _selectedPreviousVisitorDate == null ||
-          (visitorDate != null &&
-              visitorDate.year == _selectedPreviousVisitorDate!.year &&
-              visitorDate.month == _selectedPreviousVisitorDate!.month &&
-              visitorDate.day == _selectedPreviousVisitorDate!.day);
+          matchesDate = !vDay.isBefore(sDay) && !vDay.isAfter(eDay);
+        } else {
+          matchesDate = false;
+        }
+      }
 
       return matchesSearch && matchesDate;
     }).toList();
@@ -343,131 +362,19 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               SizedBox(height: isSmall ? 12 : 20),
 
-                              // Tabs & Search Bar Row (Scrollable or flexible tab bar)
-                              Row(
-                                children: [
-                                  // Capsule Tab Bar
-                                  Flexible(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(3),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            _buildTabButton(
-                                              index: 0,
-                                              label: 'Inside (${stats.insideNow})',
-                                            ),
-                                            _buildTabButton(
-                                              index: 1,
-                                              label: 'Expected (${stats.expected})',
-                                            ),
-                                            _buildTabButton(
-                                              index: 2,
-                                              label: 'Upcoming',
-                                            ),
-                                            _buildTabButton(
-                                              index: 3,
-                                              label: 'Previous visitors',
-                                            ),
-                                            if (_selectedTabIndex == 3) ...[
-                                              IconButton(
-                                                onPressed: _selectPreviousVisitorDate,
-                                                icon: const Icon(Icons.calendar_month, size: 18),
-                                                tooltip: 'Filter by date',
-                                              ),
-                                              if (_selectedPreviousVisitorDate != null)
-                                                IconButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      _selectedPreviousVisitorDate = null;
-                                                    });
-                                                  },
-                                                  icon: const Icon(Icons.close, size: 16),
-                                                  tooltip: 'Clear date filter',
-                                                ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
+                              // Tabs & Search Bar
 
-                              // Search Bar Field
-                              Expanded(
-                                child: SizedBox(
-                                  height: 38,
-                                  child: TextField(
-                                    controller: _searchController,
-                                    style: const TextStyle(
-                                      color: AppColors.textDark,
-                                      fontSize: 13,
-                                    ),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _searchQuery = val;
-                                      });
-                                    },
-                                    decoration: InputDecoration(
-                                      hintText: 'Name, host or card no.',
-                                      hintStyle: const TextStyle(
-                                        color: AppColors.textGrey,
-                                        fontSize: 13,
-                                      ),
-                                      prefixIcon: const Icon(
-                                        Icons.search,
-                                        color: AppColors.textGrey,
-                                        size: 18,
-                                      ),
-                                      suffixIcon: _searchQuery.isNotEmpty
-                                          ? IconButton(
-                                              icon: const Icon(Icons.clear, size: 16),
-                                              onPressed: () {
-                                                _searchController.clear();
-                                                setState(() {
-                                                  _searchQuery = '';
-                                                });
-                                              },
-                                            )
-                                          : null,
-                                      filled: true,
-                                      fillColor: AppColors.surface,
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.border,
-                                        ),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.border,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.primary,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+// Tabs & Search Bar
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildTabsRow(stats.insideNow, stats.expected),
+                                  const SizedBox(height: 12),
+                                  _buildSearchField(),
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
+
+                              const SizedBox(height: 16),
 
                           // Table Column Headers
                           _buildTableHeader(),
@@ -491,19 +398,150 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-  Future<void> _selectPreviousVisitorDate() async {
-    final DateTime? picked = await showDatePicker(
+  DateTime _subtractMonths(DateTime from, int months) {
+    int year = from.year;
+    int month = from.month - months;
+    while (month <= 0) {
+      month += 12;
+      year -= 1;
+    }
+    int day = from.day;
+    final maxDays = DateUtils.getDaysInMonth(year, month);
+    if (day > maxDays) {
+      day = maxDays;
+    }
+    return DateTime(year, month, day);
+  }
+
+  Future<void> _selectCustomDateRange() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    final initialRange = _selectedDateRange ??
+        DateTimeRange(
+          start: today.subtract(const Duration(days: 6)),
+          end: today,
+        );
+
+    final DateTimeRange? picked = await showDateRangePicker(
       context: context,
-      initialDate: _selectedPreviousVisitorDate ?? DateTime.now(),
+      initialDateRange: initialRange,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(now.year + 1),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.primary,
+              onPrimary: Colors.white,
+              surface: AppColors.surface,
+              onSurface: AppColors.textDark,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
       setState(() {
-        _selectedPreviousVisitorDate = picked;
+        _activeDateFilter = PreviousVisitorDateFilter.customRange;
+        _selectedDateRange = picked;
       });
     }
+  }
+
+  Future<void> _onSelectDateFilter(PreviousVisitorDateFilter option) async {
+    setState(() {
+      _selectedTabIndex = 3;
+    });
+
+    if (option == PreviousVisitorDateFilter.customRange) {
+      await _selectCustomDateRange();
+      return;
+    }
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime start;
+    DateTime end = today;
+
+    switch (option) {
+      case PreviousVisitorDateFilter.lastWeek:
+        start = today.subtract(const Duration(days: 6));
+        break;
+      case PreviousVisitorDateFilter.lastMonth:
+        start = _subtractMonths(today, 1);
+        break;
+      case PreviousVisitorDateFilter.last6Months:
+        start = _subtractMonths(today, 6);
+        break;
+      case PreviousVisitorDateFilter.customRange:
+        return;
+    }
+
+    setState(() {
+      _activeDateFilter = option;
+      _selectedDateRange = DateTimeRange(start: start, end: end);
+    });
+  }
+
+  String get _filterLabelText {
+    if (_activeDateFilter == null) return '';
+    switch (_activeDateFilter!) {
+      case PreviousVisitorDateFilter.lastWeek:
+        return 'Last week';
+      case PreviousVisitorDateFilter.lastMonth:
+        return 'Last month';
+      case PreviousVisitorDateFilter.last6Months:
+        return 'Last 6 months';
+      case PreviousVisitorDateFilter.customRange:
+        if (_selectedDateRange != null) {
+          final s = _selectedDateRange!.start;
+          final e = _selectedDateRange!.end;
+          const List<String> months = [
+            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+          ];
+          if (s.year == e.year) {
+            return '${s.day} ${months[s.month - 1]} - ${e.day} ${months[e.month - 1]}';
+          }
+          return '${s.day} ${months[s.month - 1]} ${s.year} - ${e.day} ${months[e.month - 1]} ${e.year}';
+        }
+        return 'Custom range';
+    }
+  }
+
+  PopupMenuItem<PreviousVisitorDateFilter> _buildPopupMenuItem({
+    required PreviousVisitorDateFilter value,
+    required String label,
+    required bool isSelected,
+  }) {
+    return PopupMenuItem<PreviousVisitorDateFilter>(
+      value: value,
+      height: 38,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: isSelected ? AppColors.primary : AppColors.textDark,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+          if (isSelected) ...[
+            const SizedBox(width: 12),
+            const Icon(
+              Icons.check,
+              size: 16,
+              color: AppColors.primary,
+            ),
+          ],
+        ],
+      ),
+    );
   }
   Widget _buildTabButton({required int index, required String label}) {
     final isSelected = _selectedTabIndex == index;
@@ -537,6 +575,202 @@ class _HomeScreenState extends State<HomeScreen> {
             color: isSelected ? AppColors.textDark : AppColors.textGrey,
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildTabsRow(int insideNow, int expected) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildTabButton(index: 0, label: 'Inside ($insideNow)'),
+            _buildTabButton(index: 1, label: 'Expected ($expected)'),
+            _buildTabButton(index: 2, label: 'Upcoming'),
+
+            // Previous Visitors tab with its calendar
+            Container(
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              decoration: BoxDecoration(
+                color: _selectedTabIndex == 3
+                    ? AppColors.surface
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                boxShadow: _selectedTabIndex == 3
+                    ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedTabIndex = 3;
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(
+                        'Previous visitors',
+                        style: TextStyle(
+                          color: _selectedTabIndex == 3
+                              ? AppColors.textDark
+                              : AppColors.textGrey,
+                          fontSize: 12.5,
+                          fontWeight: _selectedTabIndex == 3
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_activeDateFilter != null) ...[
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        _filterLabelText,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                  PopupMenuButton<PreviousVisitorDateFilter>(
+                    tooltip: 'Filter by date',
+                    offset: const Offset(0, 32),
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    color: AppColors.surface,
+                    onOpened: () {
+                      if (_selectedTabIndex != 3) {
+                        setState(() {
+                          _selectedTabIndex = 3;
+                        });
+                      }
+                    },
+                    onSelected: _onSelectDateFilter,
+                    itemBuilder: (context) => [
+                      _buildPopupMenuItem(
+                        value: PreviousVisitorDateFilter.lastWeek,
+                        label: 'Last week',
+                        isSelected: _activeDateFilter == PreviousVisitorDateFilter.lastWeek,
+                      ),
+                      _buildPopupMenuItem(
+                        value: PreviousVisitorDateFilter.lastMonth,
+                        label: 'Last month',
+                        isSelected: _activeDateFilter == PreviousVisitorDateFilter.lastMonth,
+                      ),
+                      _buildPopupMenuItem(
+                        value: PreviousVisitorDateFilter.last6Months,
+                        label: 'Last 6 months',
+                        isSelected: _activeDateFilter == PreviousVisitorDateFilter.last6Months,
+                      ),
+                      _buildPopupMenuItem(
+                        value: PreviousVisitorDateFilter.customRange,
+                        label: 'Custom range',
+                        isSelected: _activeDateFilter == PreviousVisitorDateFilter.customRange,
+                      ),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                      child: Icon(
+                        Icons.calendar_month,
+                        size: 18,
+                        color: _activeDateFilter != null
+                            ? AppColors.primary
+                            : (_selectedTabIndex == 3
+                                ? AppColors.primary
+                                : AppColors.textGrey),
+                      ),
+                    ),
+                  ),
+                  if (_activeDateFilter != null)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 24,
+                        minHeight: 30,
+                      ),
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        setState(() {
+                          _activeDateFilter = null;
+                          _selectedDateRange = null;
+                        });
+                      },
+                      icon: const Icon(Icons.close, size: 15, color: AppColors.textGrey),
+                      tooltip: 'Clear date filter',
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildSearchField() {
+    return SizedBox(
+      height: 38,
+      child: TextField(
+        controller: _searchController,
+        style: const TextStyle(color: AppColors.textDark, fontSize: 13),
+        onChanged: (val) => setState(() => _searchQuery = val),
+        decoration: InputDecoration(
+          hintText: 'Name, host or card no.',
+          hintStyle: const TextStyle(color: AppColors.textGrey, fontSize: 13),
+          prefixIcon: const Icon(Icons.search, color: AppColors.textGrey, size: 18),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear, size: 16),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              : null,
+          filled: true,
+          fillColor: AppColors.surface,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppColors.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
           ),
         ),
       ),
@@ -939,7 +1173,9 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               _searchQuery.isNotEmpty
                   ? 'No previous visitors matching "$_searchQuery"'
-                  : 'No previous visitors found',
+                  : (_activeDateFilter != null
+                      ? 'No previous visitors found for selected date range'
+                      : 'No previous visitors found'),
               style: const TextStyle(color: AppColors.textGrey, fontSize: 13),
             ),
           ],

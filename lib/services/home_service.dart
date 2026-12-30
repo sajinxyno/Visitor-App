@@ -99,7 +99,7 @@ class HomeService {
     int page = 1,
   }) async {
     final response = await _apiService.get(
-      '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity',
+      '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity&from=2026-12-23&to=2026-12-29',
     );
 
     print('FULL PREVIOUS VISITORS RESPONSE: $response');
