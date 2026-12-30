@@ -14,13 +14,15 @@ import '../models/home_response.dart';
 import 'card_stock_screen.dart';
 import 'group_checkin_screen.dart';
 import 'login_screen.dart';
-import 'punch_out_screen.dart';
+
 import 'scan_invite_screen.dart';
 import 'visit_details_screen.dart';
 import 'visitor_details_screen.dart';
 import 'visitor_history_screen.dart';
 import 'watchlist_details.dart';
 import 'inside_visitors_screen.dart';
+import '../models/export_visitor.dart';
+import '../services/export_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -35,6 +37,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
   final HomeService _homeService = HomeService();
   final AuthService _authService = AuthService();
+  bool _isHomeLoading = true;
+  bool _isPreviousVisitorsLoading = true;
+
+  bool _homeLoadFailed = false;
+  bool _previousVisitorsLoadFailed = false;
 
   HomeResponse? _homeData;
   List<PreviousVisitor> _previousVisitors = [];
@@ -57,28 +64,55 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _fetchHomeData() async {
     try {
       final response = await _homeService.getHomeData();
+
       if (!mounted) return;
+
       setState(() {
         _homeData = response;
+        _homeLoadFailed = false;
       });
     } catch (e) {
       debugPrint('HOME API ERROR: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        _homeLoadFailed = true;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isHomeLoading = false;
+        });
+      }
     }
   }
 
   Future<void> _fetchPreviousVisitors() async {
     try {
       final data = await _homeService.getPreviousVisitors();
+
       if (!mounted) return;
+
       setState(() {
         _previousVisitors = data;
+        _previousVisitorsLoadFailed = false;
       });
     } catch (e) {
       debugPrint('PREVIOUS VISITORS API ERROR: $e');
+
       if (!mounted) return;
+
       setState(() {
         _previousVisitors = [];
+        _previousVisitorsLoadFailed = true;
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPreviousVisitorsLoading = false;
+        });
+      }
     }
   }
 
@@ -340,133 +374,249 @@ class _HomeScreenState extends State<HomeScreen> {
                                 insideNow: stats.insideNow,
                                 cardsAtDesk: stats.cardsAtDesk,
                                 overstays: stats.overstays,
+                                  onExport: _showExportFormatDialog,
                               ),
                               SizedBox(height: isSmall ? 12 : 20),
 
-                              // Tabs & Search Bar Row (Scrollable or flexible tab bar)
-                              Row(
-                                children: [
-                                  // Capsule Tab Bar
-                                  Flexible(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(3),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            _buildTabButton(
-                                              index: 0,
-                                              label: 'Inside (${stats.insideNow})',
-                                            ),
-                                            _buildTabButton(
-                                              index: 1,
-                                              label: 'Expected (${stats.expected})',
-                                            ),
-                                            _buildTabButton(
-                                              index: 2,
-                                              label: 'Upcoming',
-                                            ),
-                                            _buildTabButton(
-                                              index: 3,
-                                              label: 'Previous visitors',
-                                            ),
-                                            if (_selectedTabIndex == 3) ...[
-                                              IconButton(
-                                                onPressed: _selectPreviousVisitorDate,
-                                                icon: const Icon(Icons.calendar_month, size: 18),
-                                                tooltip: 'Filter by date',
+                              // Tabs & Search Bar (Responsive: Column when small/portrait, Row when large/landscape)
+                              isSmall
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF1F5F9),
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              _buildTabButton(
+                                                index: 0,
+                                                label: 'Inside (${stats.insideNow})',
                                               ),
-                                              if (_selectedPreviousVisitorDate != null)
+                                              _buildTabButton(
+                                                index: 1,
+                                                label: 'Expected (${stats.expected})',
+                                              ),
+                                              _buildTabButton(
+                                                index: 2,
+                                                label: 'Upcoming',
+                                              ),
+                                              _buildTabButton(
+                                                index: 3,
+                                                label: 'Previous visitors',
+                                              ),
+                                              if (_selectedTabIndex == 3) ...[
                                                 IconButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      _selectedPreviousVisitorDate = null;
-                                                    });
-                                                  },
-                                                  icon: const Icon(Icons.close, size: 16),
-                                                  tooltip: 'Clear date filter',
+                                                  onPressed: _selectPreviousVisitorDate,
+                                                  icon: const Icon(Icons.calendar_month, size: 18),
+                                                  tooltip: 'Filter by date',
                                                 ),
+                                                if (_selectedPreviousVisitorDate != null)
+                                                  IconButton(
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        _selectedPreviousVisitorDate = null;
+                                                      });
+                                                    },
+                                                    icon: const Icon(Icons.close, size: 16),
+                                                    tooltip: 'Clear date filter',
+                                                  ),
+                                              ],
                                             ],
-                                          ],
+                                          ),
                                         ),
                                       ),
-                                    ),
+                                      const SizedBox(height: 12),
+                                      SizedBox(
+                                        height: 38,
+                                        child: TextField(
+                                          controller: _searchController,
+                                          style: const TextStyle(
+                                            color: AppColors.textDark,
+                                            fontSize: 13,
+                                          ),
+                                          onChanged: (val) {
+                                            setState(() {
+                                              _searchQuery = val;
+                                            });
+                                          },
+                                          decoration: InputDecoration(
+                                            hintText: 'Name, host or card no.',
+                                            hintStyle: const TextStyle(
+                                              color: AppColors.textGrey,
+                                              fontSize: 13,
+                                            ),
+                                            prefixIcon: const Icon(
+                                              Icons.search,
+                                              color: AppColors.textGrey,
+                                              size: 18,
+                                            ),
+                                            suffixIcon: _searchQuery.isNotEmpty
+                                                ? IconButton(
+                                                    icon: const Icon(Icons.clear, size: 16),
+                                                    onPressed: () {
+                                                      _searchController.clear();
+                                                      setState(() {
+                                                        _searchQuery = '';
+                                                      });
+                                                    },
+                                                  )
+                                                : null,
+                                            filled: true,
+                                            fillColor: AppColors.surface,
+                                            contentPadding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 8,
+                                            ),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: AppColors.border,
+                                              ),
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: AppColors.border,
+                                              ),
+                                            ),
+                                            focusedBorder: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: AppColors.primary,
+                                                width: 1.5,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Flexible(
+                                        child: SingleChildScrollView(
+                                          scrollDirection: Axis.horizontal,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF1F5F9),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                _buildTabButton(
+                                                  index: 0,
+                                                  label: 'Inside (${stats.insideNow})',
+                                                ),
+                                                _buildTabButton(
+                                                  index: 1,
+                                                  label: 'Expected (${stats.expected})',
+                                                ),
+                                                _buildTabButton(
+                                                  index: 2,
+                                                  label: 'Upcoming',
+                                                ),
+                                                _buildTabButton(
+                                                  index: 3,
+                                                  label: 'Previous visitors',
+                                                ),
+                                                if (_selectedTabIndex == 3) ...[
+                                                  IconButton(
+                                                    onPressed: _selectPreviousVisitorDate,
+                                                    icon: const Icon(Icons.calendar_month, size: 18),
+                                                    tooltip: 'Filter by date',
+                                                  ),
+                                                  if (_selectedPreviousVisitorDate != null)
+                                                    IconButton(
+                                                      onPressed: () {
+                                                        setState(() {
+                                                          _selectedPreviousVisitorDate = null;
+                                                        });
+                                                      },
+                                                      icon: const Icon(Icons.close, size: 16),
+                                                      tooltip: 'Clear date filter',
+                                                    ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 38,
+                                          child: TextField(
+                                            controller: _searchController,
+                                            style: const TextStyle(
+                                              color: AppColors.textDark,
+                                              fontSize: 13,
+                                            ),
+                                            onChanged: (val) {
+                                              setState(() {
+                                                _searchQuery = val;
+                                              });
+                                            },
+                                            decoration: InputDecoration(
+                                              hintText: 'Name, host or card no.',
+                                              hintStyle: const TextStyle(
+                                                color: AppColors.textGrey,
+                                                fontSize: 13,
+                                              ),
+                                              prefixIcon: const Icon(
+                                                Icons.search,
+                                                color: AppColors.textGrey,
+                                                size: 18,
+                                              ),
+                                              suffixIcon: _searchQuery.isNotEmpty
+                                                  ? IconButton(
+                                                      icon: const Icon(Icons.clear, size: 16),
+                                                      onPressed: () {
+                                                        _searchController.clear();
+                                                        setState(() {
+                                                          _searchQuery = '';
+                                                        });
+                                                      },
+                                                    )
+                                                  : null,
+                                              filled: true,
+                                              fillColor: AppColors.surface,
+                                              contentPadding: const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 8,
+                                              ),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                                borderSide: const BorderSide(
+                                                  color: AppColors.border,
+                                                ),
+                                              ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                                borderSide: const BorderSide(
+                                                  color: AppColors.border,
+                                                ),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(8),
+                                                borderSide: const BorderSide(
+                                                  color: AppColors.primary,
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 16),
-
-                              // Search Bar Field
-                              Expanded(
-                                child: SizedBox(
-                                  height: 38,
-                                  child: TextField(
-                                    controller: _searchController,
-                                    style: const TextStyle(
-                                      color: AppColors.textDark,
-                                      fontSize: 13,
-                                    ),
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _searchQuery = val;
-                                      });
-                                    },
-                                    decoration: InputDecoration(
-                                      hintText: 'Name, host or card no.',
-                                      hintStyle: const TextStyle(
-                                        color: AppColors.textGrey,
-                                        fontSize: 13,
-                                      ),
-                                      prefixIcon: const Icon(
-                                        Icons.search,
-                                        color: AppColors.textGrey,
-                                        size: 18,
-                                      ),
-                                      suffixIcon: _searchQuery.isNotEmpty
-                                          ? IconButton(
-                                              icon: const Icon(Icons.clear, size: 16),
-                                              onPressed: () {
-                                                _searchController.clear();
-                                                setState(() {
-                                                  _searchQuery = '';
-                                                });
-                                              },
-                                            )
-                                          : null,
-                                      filled: true,
-                                      fillColor: AppColors.surface,
-                                      contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.border,
-                                        ),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.border,
-                                        ),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        borderSide: const BorderSide(
-                                          color: AppColors.primary,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
                           const SizedBox(height: 16),
 
                           // Table Column Headers
@@ -491,6 +641,219 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  void _showExportFormatDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Export Visitor List'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.picture_as_pdf,
+                  color: Colors.red,
+                ),
+                title: const Text('PDF'),
+                subtitle: const Text('Export as PDF document'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _exportVisitors('pdf');
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.table_chart,
+                  color: Colors.green,
+                ),
+                title: const Text('Excel'),
+                subtitle: const Text('Export as Excel spreadsheet'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _exportVisitors('excel');
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.description,
+                  color: Colors.blue,
+                ),
+                title: const Text('CSV'),
+                subtitle: const Text('Export as CSV file'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _exportVisitors('csv');
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+
+  Future<void> _exportVisitors(String format) async {
+    if (_isHomeLoading || _isPreviousVisitorsLoading) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please wait. Visitor data is still loading.'),
+        ),
+      );
+      return;
+    }
+
+    if (_homeLoadFailed || _previousVisitorsLoadFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to export. Please reload visitor data and try again.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      // Fetch every page of previous visitors.
+      final allPreviousVisitors =
+      await _homeService.getAllPreviousVisitors();
+
+      debugPrint('EXPORT PREVIOUS COUNT: ${allPreviousVisitors.length}');
+
+      if (!mounted) return;
+
+      // Build export using all previous visitor records.
+      final visitors = _buildExportVisitors(
+        previousVisitors: allPreviousVisitors,
+      );
+
+      debugPrint('TOTAL EXPORT COUNT: ${visitors.length}');
+      debugPrint(
+        'PREVIOUS EXPORT COUNT: ${visitors.where((v) => v.category == 'Previous').length}',
+      );
+
+      if (visitors.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No visitor records available to export.'),
+          ),
+        );
+        return;
+      }
+
+      if (format == 'csv') {
+        await ExportService.exportCsv(visitors);
+      } else if (format == 'excel') {
+        await ExportService.exportExcel(visitors);
+      } else if (format == 'pdf') {
+        await ExportService.exportPdf(visitors);
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Export failed: $e')),
+      );
+    }
+  }
+
+  List<ExportVisitor> _buildExportVisitors({
+    List<PreviousVisitor>? previousVisitors,
+  }) {
+    final List<ExportVisitor> exportList = [];
+
+    // 1. Visitors currently inside
+    for (final visitor in _homeData?.insideVisitors ?? []) {
+      exportList.add(
+        ExportVisitor(
+          category: 'Inside',
+          visitorName: visitor.visitorName,
+          company: visitor.visitorCompany,
+          hostName: visitor.hostName,
+          purpose: visitor.purpose,
+          idType: visitor.idType,
+          idNumber: visitor.idNumber,
+          phone: visitor.phone,
+          cardNumber: visitor.cardNumber,
+          status: visitor.status,
+          visitDate: visitor.punchInDate,
+          visitTime: visitor.punchInTime,
+          expectedOutTime: visitor.expectedOutTime ?? '',
+          punchOutTime: visitor.punchOutTime ?? '',
+          floor: visitor.floor,
+          tenantName: visitor.tenantName,
+          meetingRoom: visitor.meetingRoom ?? '',
+          receptionNote: visitor.receptionNote ?? '',
+          visitorType: visitor.visitorType,
+          duration: visitor.timeInside,
+          nationality: visitor.nationality,
+          dateOfBirth: visitor.dateOfBirth,
+          idExpiry: visitor.idExpiry,
+          exitRating: visitor.exitRating?.toString() ?? '',
+          exitComment: visitor.exitComment ?? '',
+          idCollectionStatus: visitor.idCollected ? 'Collected' : 'Not collected',
+        ),
+      );
+    }
+
+    // 2. Expected visitors
+    for (final visitor in _homeData?.expectedVisitors ?? []) {
+      exportList.add(
+        ExportVisitor(
+          category: 'Expected',
+          visitorName: visitor.name,
+          company: visitor.company,
+          hostName: visitor.hostName,
+          purpose: visitor.purpose,
+          idType: visitor.idType,
+          idNumber: visitor.idNumber,
+          phone: visitor.phone,
+          status: 'Expected',
+          visitDate: visitor.expectedAt,
+          visitTime: visitor.expectedAt,
+          floor: visitor.floor,
+          tenantName: visitor.tenantName,
+          meetingRoom: visitor.meetingRoom,
+          receptionNote: visitor.receptionNote,
+          visitorType: visitor.visitorType,
+          duration: visitor.duration,
+          nationality: visitor.nationality,
+          dateOfBirth: visitor.dateOfBirth,
+          idExpiry: visitor.idExpiry,
+        ),
+      );
+    }
+
+    // 3. Previous visitors
+    for (final visitor in previousVisitors ?? _previousVisitors) {
+      exportList.add(
+        ExportVisitor(
+          category: 'Previous',
+          visitorName: visitor.fullName,
+          company: visitor.company ?? '',
+          idType: visitor.idType,
+          idNumber: visitor.idNumber,
+          phone: visitor.phone,
+          status: 'Completed',
+          visitDate: visitor.lastVisitDate,
+        ),
+      );
+    }
+
+    return exportList;
+  }
+
+
+
   Future<void> _selectPreviousVisitorDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -924,6 +1287,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPreviousVisitorsList() {
+    if (_isPreviousVisitorsLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
+      );
+    }
     final visitors = _filteredPreviousVisitors;
     if (visitors.isEmpty) {
       return Center(
