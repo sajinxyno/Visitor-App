@@ -15,7 +15,25 @@ class HomeService {
     final response = await _apiService.get(
       ApiEndpoints.receptionHome,
     );
+    final data = response['data'] as Map<String, dynamic>;
 
+    debugPrint('HOME DATA KEYS: ${data.keys.toList()}');
+
+    debugPrint(
+      'EXPECTED COUNT: ${(data['expected'] as List?)?.length ?? 0}',
+    );
+
+    debugPrint(
+      'INSIDE COUNT: ${(data['inside'] as List?)?.length ?? 0}',
+    );
+
+    debugPrint(
+      'EXPECTED FIELD NAMES: ${(data['expected'] as List?)?.isNotEmpty == true ? (data['expected'][0] as Map).keys.toList() : []}',
+    );
+
+    debugPrint(
+      'INSIDE FIELD NAMES: ${(data['inside'] as List?)?.isNotEmpty == true ? (data['inside'][0] as Map).keys.toList() : []}',
+    );
     return HomeResponse.fromJson(response);
   }
 
@@ -99,8 +117,14 @@ class HomeService {
     int page = 1,
   }) async {
     final response = await _apiService.get(
-      '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity&from=2026-12-23&to=2026-12-29',
+
+
+
+      '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity',
+
+
     );
+    debugPrint('PAGINATION DATA: ${response['data']}');
 
     print('FULL PREVIOUS VISITORS RESPONSE: $response');
 
@@ -114,6 +138,42 @@ class HomeService {
         .map((visitor) => PreviousVisitor.fromJson(visitor))
         .toList();
   }
+
+
+
+  Future<List<PreviousVisitor>> getAllPreviousVisitors() async {
+    final List<PreviousVisitor> allVisitors = [];
+
+    int page = 1;
+    bool hasMore = true;
+
+    while (hasMore) {
+      final response = await _apiService.get(
+        '${ApiEndpoints.previousVisitors}?page=$page&include=visitor_identity',
+      );
+
+      final data = response['data'] as Map<String, dynamic>;
+
+      final List visitors = data['visitors'] ?? [];
+
+      allVisitors.addAll(
+        visitors.map(
+              (visitor) => PreviousVisitor.fromJson(visitor),
+        ),
+      );
+
+      hasMore = data['has_more'] == true;
+      page++;
+
+      // Safety check to prevent an endless pagination loop.
+      if (page > 1000) {
+        throw Exception('Previous visitor pagination limit exceeded.');
+      }
+    }
+
+    return allVisitors;
+  }
+
 
   // Get selected visitor's visit history
   Future<Map<String, dynamic>> getVisitorVisits(

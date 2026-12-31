@@ -8,6 +8,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/screen_header.dart';
+import '../services/nfc_service.dart';
 
 class PunchOutScreen extends StatefulWidget {
   final VisitorVisit? visitor;
@@ -34,6 +35,8 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
   int _selectedRating = 4;
   String? _selectedWatchlistLevel;
   bool _isLoading = false;
+  bool _isNfcScanning = false;
+  String? _scannedNfcCardId;
 
   @override
   void initState() {
@@ -48,6 +51,44 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
     _commentController.dispose();
     _detailsScrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _scanNfcCard() async {
+    if (_isNfcScanning) return;
+
+    setState(() {
+      _isNfcScanning = true;
+    });
+
+    try {
+      final cardId = await NfcService().scanCard();
+
+      if (!mounted) return;
+
+      setState(() {
+        _scannedNfcCardId = cardId;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('NFC card scanned successfully'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('NFC scanning failed: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isNfcScanning = false;
+        });
+      }
+    }
   }
 
   @override
@@ -245,6 +286,58 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
               height: 1.4,
             ),
           ),
+          const SizedBox(height: AppSpacing.large),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _isNfcScanning ? null : _scanNfcCard,
+              icon: _isNfcScanning
+                  ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.darkNavy,
+                ),
+              )
+                  : const Icon(Icons.nfc),
+              label: Text(
+                _isNfcScanning ? 'Scanning...' : 'Scan NFC Card',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.darkNavy,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.medium,
+                ),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadius.mediumRadius,
+                ),
+              ),
+            ),
+          ),
+
+          if (_scannedNfcCardId != null) ...[
+            const SizedBox(height: AppSpacing.medium),
+            Text(
+              'Scanned Card ID',
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            SelectableText(
+              _scannedNfcCardId!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
 
           const Spacer(),
         ],

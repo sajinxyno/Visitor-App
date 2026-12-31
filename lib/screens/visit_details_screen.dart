@@ -22,6 +22,7 @@ import 'package:image/image.dart' as img;
 
 
 
+
 class VisitDetailsScreen extends StatefulWidget {
   const VisitDetailsScreen({super.key});
 
@@ -41,6 +42,7 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
   File? _extractedIdPhoto;
   List<String> _availableCards = [];
   String? _selectedCard;
+
   bool _isSubmitting = false;
 
 
@@ -64,6 +66,8 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
       });
     }
   }
+
+
 
 
   Map<String, dynamic> _buildWalkInRequestBody({
@@ -1198,6 +1202,10 @@ class _VisitDetailsScreenState extends State<VisitDetailsScreen> {
               ),
             ],
           ),
+
+
+
+
 
           const SizedBox(height: AppSpacing.medium),
 
